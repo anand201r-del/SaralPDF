@@ -7,6 +7,7 @@ by its Hindi version from hi_guides.json, so the two languages keep the same str
 Both versions get hreflang links to each other and a visible language link.
 """
 import json
+import os
 import re
 
 SITE = "https://saralpdf.in"
@@ -50,7 +51,12 @@ def hi_links(h):
     """tool links open the tool in Hindi; guide links go to the Hindi guide"""
     h = re.sub(r'href="/guides/([^"]*)"', r'href="/hi/guides/\1"', h)
     h = re.sub(r'href="/((?:compress-pdf|compress-image)-to-[a-z0-9]+/)"', r'href="/\1?lang=hi"', h)
-    return re.sub(r'href="/([a-z0-9-]+)/"', lambda m: f'href="/{m.group(1)}/?lang=hi"' if m.group(1) in TOOLS else m.group(0), h)
+    return re.sub(r'href="/([a-z0-9-]+)/"', lambda m: f'href="{hi_tool(m.group(1))}"' if m.group(1) in TOOLS else m.group(0), h)
+
+
+def hi_tool(slug):
+    """the Hindi tool page (tools/gen_hindi_tools.py) when there is one, else the English page opened in Hindi"""
+    return f"/hi/{slug}/" if os.path.exists(f"hi/{slug}/index.html") else f"/{slug}/?lang=hi"
 
 
 def chrome(s):
@@ -106,7 +112,7 @@ def guide(slug, g):
     assert next(blocks, None) is None, f"{slug}: more Hindi blocks than English ones"
     art = re.sub(r'<p class="lang-switch">.*?</p>', f'<p class="lang-switch"><a href="/{path}" hreflang="en" lang="en">Read in English</a></p>', art, flags=re.S)
     art = re.sub(r">Open ([^<]+)</a>", lambda m: f">{OPEN.get(m.group(1), m.group(1))} खोलें</a>", art)
-    art = re.sub(r'(<a class="btn" href="/[a-z0-9-]+/)(")', r"\1?lang=hi\2", art)
+    art = re.sub(r'<a class="btn" href="/([a-z0-9-]+)/"', lambda m: f'<a class="btn" href="{hi_tool(m.group(1))}"', art)
     art = art.replace('<a href="/guides/">Guides</a>', '<a href="/hi/guides/">गाइड</a>')
     s = s[:a0] + chrome(art) + s[a1:]
     # aside: Hindi guide titles and links

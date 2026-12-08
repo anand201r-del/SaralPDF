@@ -1058,8 +1058,9 @@ function selectTool(k,how){
   if(k==="resize")syncResizeDefaults();
   render();
   if(how==="click"){
-    try{history.pushState({tool:k},"","/"+SLUG[k]+"/");}catch(_){}
-    try{if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path:"/"+SLUG[k]+"/"});}catch(_){}
+    const url=(location.pathname.startsWith("/hi/")?"/hi/":"/")+SLUG[k]+"/";
+    try{history.pushState({tool:k},"",url);}catch(_){}
+    try{if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path:url});}catch(_){}
     document.title=t(TOOLS[k].name)+" – SaralPDF";
   }
 }

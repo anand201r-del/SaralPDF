@@ -16,6 +16,9 @@ let lang="en";
 try{const s=localStorage.getItem(KEY);if(s==="hi"||s==="en")lang=s;else if((navigator.language||"").toLowerCase().startsWith("hi"))lang="hi";}catch(_){}
 /* ?lang=hi (links from the Hindi guides) opens the page in that language and remembers it */
 try{const q=new URLSearchParams(location.search).get("lang");if(q==="hi"||q==="en"){lang=q;localStorage.setItem(KEY,q);}}catch(_){}
+/* a Hindi page (/hi/...) is always Hindi */
+const HI_PAGE=document.documentElement.lang==="hi";
+if(HI_PAGE){lang="hi";try{localStorage.setItem(KEY,"hi");}catch(_){}}
 /* Hindi already chosen: load the dictionary now, ahead of ui.js and app.js, which follow this script */
 if(lang==="hi"&&!window.SARAL_HI&&document.readyState==="loading")document.write('<script src="'+HI_SRC+'"><\/script>');
 const listeners=[];
@@ -49,7 +52,7 @@ function apply(){
   document.documentElement.lang=lang==="hi"?"hi":"en";
   walk(document.body);
   const b=document.getElementById("lang-btn");
-  if(b){b.querySelector("span").textContent=lang==="hi"?"English":"हिंदी";b.setAttribute("aria-label",lang==="hi"?"Switch to English":"हिंदी में देखें");b.lang=lang==="hi"?"en":"hi";}
+  if(b&&!b.dataset.href){b.querySelector("span").textContent=lang==="hi"?"English":"हिंदी";b.setAttribute("aria-label",lang==="hi"?"Switch to English":"हिंदी में देखें");b.lang=lang==="hi"?"en":"hi";}
 }
 function set(l){
   const done=()=>{lang=l;try{localStorage.setItem(KEY,l);}catch(_){}
@@ -57,7 +60,10 @@ function set(l){
   if(l==="hi"&&!window.SARAL_HI)loadHi().then(done).catch(()=>{});else done();
 }
 window.SaralI18n={t,get lang(){return lang;},set,onChange(fn){listeners.push(fn);},apply};
-document.addEventListener("click",e=>{if(e.target.closest("#lang-btn"))set(lang==="hi"?"en":"hi");});
+document.addEventListener("click",e=>{const b=e.target.closest("#lang-btn");if(!b)return;
+  /* on a Hindi page the button opens the English page */
+  if(b.dataset.href){try{localStorage.setItem(KEY,"en");}catch(_){}location.href=location.pathname.startsWith("/hi/")?location.pathname.slice(3)+location.hash:b.dataset.href;return;}
+  set(lang==="hi"?"en":"hi");});
 const start=()=>{if(lang==="hi"&&!window.SARAL_HI)loadHi().then(()=>{apply();listeners.forEach(fn=>{try{fn(lang);}catch(e){}});}).catch(()=>{});else apply();};
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);else start();
 })();

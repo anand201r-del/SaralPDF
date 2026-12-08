@@ -65,6 +65,7 @@ def make(E, P):
     h1 = (f"{ex} signature size" if len(E["presets"]) == 1 else f"{ex} photo and signature size")
     path, url = E["path"], f"{SITE}/{E['path']}/"
     s = open("exam-photo-signature/index.html", encoding="utf-8").read()
+    s = re.sub(r'<link rel="alternate" hreflang="[^"]+" href="[^"]*">\n', "", s)  # the base page's Hindi twin is not this page's
     s = re.sub(r"<title>.*?</title>", f"<title>{e(E['title'])}</title>", s, count=1)
     for k in ('name="description"', 'property="og:description"'):
         s = re.sub(rf'<meta {k} content="[^"]*">', f'<meta {k} content="{e(E["desc"])}">', s, count=1)
