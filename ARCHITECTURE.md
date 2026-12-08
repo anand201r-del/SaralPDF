@@ -69,7 +69,9 @@ SaralPDF/
 ├── exam-photo-signature/...    │
 ├── convert-image/index.html    │
 ├── enhance/index.html          │
-├── remove-background/index.html┘
+├── remove-background/index.html│
+├── photo-name-date/  join-photo-signature/  split-pdf/ ┘
+├── delete-pdf-pages/  rotate-pdf/   Split PDF with Delete or Rotate preselected
 ├── assets/
 │   ├── app.js          The application (all tools)
 │   ├── app.css         Styles for tool pages
@@ -182,6 +184,9 @@ Each tool is one entry in `TOOLS` (name, accepted file kind, button text, minimu
 | `convert` | images | `runConvert` | image per input |
 | `enhance` | images + PDFs | `runEnhance` | image or PDF per input |
 | `bgremove` | images | `runBgRemove` | PNG/JPG per input |
+| `namedate` | images | `runNameDate` | JPG per input, name and date added |
+| `joinps` | images (2+) | `runJoin` | 1 JPG, images stacked or side by side |
+| `pdfpages` | PDFs | `runPdfPages` | PDF per input (kept, deleted or rotated pages), or 1 PDF per page |
 
 ### User flow
 
