@@ -35,16 +35,19 @@ if(q){
   const box=q.closest(".search");
   const place=()=>{if(pop.hidden)return;const r=box.getBoundingClientRect();pop.style.left=(r.left+scrollX)+"px";pop.style.top=(r.bottom+scrollY+8)+"px";pop.style.width=r.width+"px";};
   addEventListener("resize",place);
-  q.setAttribute("aria-controls","search-pop");q.setAttribute("aria-autocomplete","list");
+  /* the page can move under the box (fonts, banners, images loading): keep the list attached */
+  if("ResizeObserver" in window)new ResizeObserver(place).observe(document.body);
+  q.setAttribute("role","combobox");q.setAttribute("aria-controls","search-pop");q.setAttribute("aria-autocomplete","list");q.setAttribute("aria-expanded","false");
   let active=-1;
+  const hide=()=>{pop.hidden=true;active=-1;q.setAttribute("aria-expanded","false");q.removeAttribute("aria-activedescendant");};
   const matches=()=>items.filter(a=>!a.parentElement.hidden);
   const show=()=>{
-    if(!q.value.trim()){pop.hidden=true;return;}
-    const m=matches().slice(0,6);active=-1;
+    if(!q.value.trim()){hide();return;}
+    const m=matches().slice(0,6);active=-1;q.removeAttribute("aria-activedescendant");
     pop.innerHTML=m.length?m.map((a,i)=>'<a class="sp-item" role="option" id="sp-'+i+'" href="'+a.getAttribute("href")+'" data-tool="'+(a.dataset.tool||"")+'">'+
       a.querySelector(".t-ico").outerHTML+'<span><span class="sp-name">'+esc(a.querySelector(".t-name").textContent)+'</span><span class="sp-desc">'+esc(a.querySelector(".t-desc").textContent)+'</span></span></a>').join("")
       :'<p class="sp-none">'+esc(t("No tool matches. Try “photo”, “PDF” or a size like “50 KB”."))+'</p>';
-    pop.hidden=false;place();
+    pop.hidden=false;q.setAttribute("aria-expanded","true");place();
   };
   const mark=i=>{const opts=[...pop.querySelectorAll(".sp-item")];if(!opts.length)return;active=(i+opts.length)%opts.length;
     opts.forEach((o,k)=>o.classList.toggle("on",k===active));q.setAttribute("aria-activedescendant","sp-"+active);};
@@ -53,10 +56,15 @@ if(q){
   q.addEventListener("keydown",e=>{
     if(e.key==="ArrowDown"){e.preventDefault();mark(active+1);}
     else if(e.key==="ArrowUp"){e.preventDefault();mark(active-1);}
-    else if(e.key==="Escape"){pop.hidden=true;}
-    else if(e.key==="Enter"){const o=pop.querySelectorAll(".sp-item")[Math.max(active,0)];if(o)location.href=o.href;}
+    else if(e.key==="Escape"){hide();}
+    else if(e.key==="Enter"&&!pop.hidden){const o=pop.querySelectorAll(".sp-item")[Math.max(active,0)];if(o){e.preventDefault();location.href=o.href;}}
   });
-  document.addEventListener("click",e=>{if(!e.target.closest(".search")&&!e.target.closest(".search-pop"))pop.hidden=true;});
+  document.addEventListener("click",e=>{if(!e.target.closest(".search")&&!e.target.closest(".search-pop"))hide();});
+  /* tabbing away closes the list too (but moving into the list keeps it open) */
+  pop.addEventListener("mousedown",e=>e.preventDefault()); // pressing an item keeps focus in the box, so the click still lands
+  [box,pop].forEach(el=>el.addEventListener("focusout",e=>{const to=e.relatedTarget;if(!to||!(box.contains(to)||pop.contains(to)))hide();}));
+  /* the list follows the language switch */
+  if(window.SaralI18n)window.SaralI18n.onChange(()=>{if(!pop.hidden)show();});
   const go=$(".search-go");
   if(go)go.addEventListener("click",e=>{const first=matches()[0];if(q.value.trim()&&first){e.preventDefault();location.href=first.href;}});
   document.querySelectorAll("[data-q]").forEach(b=>b.addEventListener("click",()=>{q.value=b.dataset.q;filter();q.focus();}));
