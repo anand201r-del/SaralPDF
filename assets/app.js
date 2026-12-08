@@ -359,6 +359,7 @@ function syncHeading(){
   if(!heroH1)return;const own=st.tool===(page.tool||st.tool);
   const ico=$(".tool-hero .hero-ico"),src=document.querySelector('#tools a[data-tool="'+st.tool+'"] .t-ico');
   if(ico&&src&&ico.dataset.tool!==st.tool){ico.innerHTML=src.innerHTML;ico.dataset.tool=st.tool;}
+  document.querySelectorAll(".sh-nav a[data-nav]").forEach(n=>{if(n.dataset.nav===st.tool)n.setAttribute("aria-current","page");else n.removeAttribute("aria-current");});
   if(own){if(heroH1.hasAttribute("data-noi18n")){heroH1.innerHTML=heroOrig.h1;heroCrumbs.innerHTML=heroOrig.crumbs;heroH1.removeAttribute("data-noi18n");heroCrumbs.removeAttribute("data-noi18n");I.apply();}return;}
   const tool=TOOLS[st.tool];heroH1.setAttribute("data-noi18n","");heroCrumbs.setAttribute("data-noi18n","");
   heroH1.textContent=t(tool.h1);heroCrumbs.innerHTML='<a href="/">'+esc(t("Home"))+'</a><span>/</span><span>'+esc(t(tool.name))+'</span>';
