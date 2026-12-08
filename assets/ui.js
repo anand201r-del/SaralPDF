@@ -62,6 +62,13 @@ if(q){
   document.querySelectorAll("[data-q]").forEach(b=>b.addEventListener("click",()=>{q.value=b.dataset.q;filter();q.focus();}));
 }
 
+/* installable app: offline after the first visit, and an Install button where the browser offers it */
+if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost"))addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}));
+let installEvt=null;const ib=$("#install-btn");
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();installEvt=e;if(ib)ib.hidden=false;});
+if(ib)ib.addEventListener("click",async()=>{if(!installEvt)return;installEvt.prompt();try{await installEvt.userChoice;}catch(_){}installEvt=null;ib.hidden=true;});
+addEventListener("appinstalled",()=>{if(ib)ib.hidden=true;});
+
 /* feedback dialog */
 const modal=$("#fb-modal");
 if(modal){

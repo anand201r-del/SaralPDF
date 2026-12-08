@@ -330,7 +330,9 @@ function renderResults(){
       (r.items.length>1?'<button type="button" class="btn" data-save="'+i+'">'+esc(t("Download"))+'</button>':'<span></span>')+(it.note?'<div class="note">'+esc(it.note)+'</div>':'')+'</li>';
   }).join(""):"")+(fixes?'<li class="fix-li">'+fixes+'</li>':"");
   $("#res-foot").innerHTML=(r.items.length>1?'<button type="button" class="btn primary big wide" id="zip-btn">'+esc(t("Download all (ZIP)"))+'</button>':'<button type="button" class="btn primary big wide" data-save="0">'+esc(t("Download {name}",{name:r.items[0].name}))+'</button>')+
-    '<button type="button" class="btn quiet" id="again">'+esc(t("Start over with new files"))+'</button>';
+    '<button type="button" class="btn quiet" id="again">'+esc(t("Start over with new files"))+'</button>'+
+    (r.rated?'<p class="rate done" role="status">'+esc(t(r.rated==="yes"?"Thanks! Glad it worked.":"Sorry about that."))+(r.rated==="no"?' <button type="button" class="btn link" data-feedback>'+esc(t("Tell us what went wrong"))+'</button>':'')+'</p>'
+      :'<div class="rate"><span>'+esc(t("Did it work?"))+'</span><button type="button" class="chip" data-rate="yes">'+esc(t("Yes"))+'</button><button type="button" class="chip" data-rate="no">'+esc(t("No"))+'</button></div>');
   const kind=r.items.every(it=>/pdf$/i.test(it.name))?"pdf":r.items.every(it=>/\.(jpe?g|png|webp)$/i.test(it.name))?"image":null;
   const next=kind?OUT_TOOLS[kind].filter(k=>k!==st.tool&&(TOOLS[k].min<=r.items.length)):[];
   $("#chain").hidden=!next.length;
@@ -971,10 +973,12 @@ async function runEnhance(files){
 }
 const RUN={img2pdf:runImg2Pdf,pdf2img:runPdf2Img,merge:runMerge,pdfcompress:runPdfCompress,compress:runCompress,resize:runResize,crop:runCrop,exam:runExam,convert:runConvert,enhance:runEnhance,bgremove:runBgRemove,namedate:runNameDate,joinps:runJoin,pdfpages:runPdfPages};
 
+/* anonymous usage counts (GoatCounter: no cookies, no personal data, never file names or contents) */
+function countEvent(path,title){try{if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path,title:title||path,event:true});}catch(_){}}
 async function run(){
   if(st.busy)return;const files=st.files.filter(f=>!f.bad);if(files.length<TOOLS[st.tool].min)return;
   st.busy=true;errs=[];showErrors();st.results=null;renderResults();updateRun();
-  try{st.results=await RUN[st.tool](files);toast(st.results.items.length>1?t("Done. Your files are ready to download."):t("Done. Your file is ready to download."));}
+  try{st.results=await RUN[st.tool](files);countEvent("tool/"+st.tool+"/done",TOOLS[st.tool].name);toast(st.results.items.length>1?t("Done. Your files are ready to download."):t("Done. Your file is ready to download."));}
   catch(e){addErr(e.message||t("Something went wrong while processing."));}
   finally{st.busy=false;progDone();updateRun();renderResults();
     if(st.results)$("#results").scrollIntoView({behavior:"smooth",block:"nearest"});}
@@ -1038,6 +1042,7 @@ function selectTool(k,how){
   render();
   if(how==="click"){
     try{history.pushState({tool:k},"","/"+SLUG[k]+"/");}catch(_){}
+    try{if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path:"/"+SLUG[k]+"/"});}catch(_){}
     document.title=t(TOOLS[k].name)+" – SaralPDF";
   }
 }
@@ -1093,6 +1098,7 @@ $("#results").addEventListener("click",e=>{
   if(e.target.closest("#zip-btn")){saveZip();return;}
   if(e.target.closest("#again"))startOver();
   const fx=e.target.closest("[data-fix]");if(fx)applyFix(fx);
+  const rt=e.target.closest("[data-rate]");if(rt&&st.results&&!st.results.rated){st.results.rated=rt.dataset.rate;countEvent("rate/"+st.tool+"/"+rt.dataset.rate,TOOLS[st.tool].name+": "+rt.dataset.rate);renderResults();}
 });
 $("#chain").addEventListener("click",e=>{const c=e.target.closest("[data-chain]");if(c)continueWith(c.dataset.chain);});
 $("#try-example").addEventListener("click",()=>{loadSamples();});
