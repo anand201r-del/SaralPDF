@@ -61,6 +61,7 @@ def make(tool, kb):
     path = f"{cfg['base']}-to-{slug(kb)}"
     url = f"{SITE}/{path}/"
     src = open(f"{cfg['base']}/index.html", encoding="utf-8").read()
+    src = re.sub(r'<link rel="alternate" hreflang="[^"]+" href="[^"]*">\n', "", src)  # the base page's Hindi twin is not this page's
     f = lambda x: x.replace("{s}", s)
     title, desc = f(cfg["title"]), f(cfg["desc"])
     e = lambda x: html.escape(x, quote=True)

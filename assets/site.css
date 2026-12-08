@@ -6,7 +6,7 @@
   --shadow:0 1px 2px rgba(19,26,48,.06),0 6px 20px rgba(19,26,48,.06);
   --f-display:"Bricolage Grotesque","Hanken Grotesk",system-ui,sans-serif;
   --f-body:"Hanken Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;
-  --f-mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --f-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
   --r:12px;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){

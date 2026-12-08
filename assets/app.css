@@ -317,6 +317,17 @@ a.chip{text-decoration:none}
 .tool-info ol{margin:0;padding:0;list-style:none;counter-reset:s;display:flex;flex-direction:column;gap:10px}
 .tool-info ol>li{counter-increment:s;position:relative;padding-left:40px;min-height:28px;color:var(--ink)}
 .tool-info ol>li::before{content:counter(s);position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;background:var(--pen-soft);color:var(--pen);font-weight:700;font-size:13.5px;display:flex;align-items:center;justify-content:center}
+.exam-info{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+@media (max-width:860px){.exam-info{grid-template-columns:minmax(0,1fr)}}
+.table-scroll{overflow-x:auto;margin:0 0 10px}
+.exam-table{width:100%;border-collapse:collapse;font-size:14.5px}
+.exam-table th,.exam-table td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.exam-table th{font-size:13px;color:var(--muted);font-weight:600;background:var(--sunk)}
+.exam-table td{color:var(--ink)}
+.exam-table td.num{white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:600}
+.exam-info .help{font-size:13.5px;margin:0 0 18px}
+.exam-info .size-links{margin-top:18px}
+@media (max-width:600px){.exam-table tr{display:grid;grid-template-columns:minmax(0,1fr) 96px 100px}.exam-table th:last-child{display:none}.exam-table td:last-child{grid-column:1/-1;color:var(--muted);font-size:13.5px;padding-top:0}.exam-table tr td{border-bottom:0}.exam-table tr td:last-child{border-bottom:1px solid var(--line)}}
 .tool-info .guide-link{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
 .tool-info .size-links{align-items:center;margin-top:16px}
 .tool-hero .trust{margin-top:10px}

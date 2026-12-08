@@ -316,6 +316,17 @@ function syncMbar(){$("#mbar").hidden=!(st.files.length&&!st.results&&!runVisibl
 if("IntersectionObserver" in window)new IntersectionObserver(es=>{runVisible=es[0].isIntersecting;syncMbar();}).observe($("#run"));
 $("#mrun").addEventListener("click",()=>{run();});
 const OUT_TOOLS={pdf:["pdfcompress","merge","pdfpages","pdf2img","enhance"],image:["compress","namedate","resize","crop","img2pdf","convert","exam"]};
+/* after a result: send the file on (WhatsApp etc. via the phone's share sheet) or tell a friend about the tool */
+function shareFiles(){const r=st.results;if(!r||!navigator.canShare||r.items.length>10)return null;
+  try{const files=r.items.map(it=>new File([it.blob],it.name,{type:it.blob.type||"application/octet-stream"}));return navigator.canShare({files})?files:null;}catch(_){return null;}}
+function shareRow(){
+  const url=location.origin+location.pathname;
+  const msg=t("Free tool for {tool}, works on your phone and nothing is uploaded:",{tool:t(TOOLS[st.tool].name)})+" "+url;
+  return '<div class="share-row"><span>'+esc(t("Share"))+'</span>'+(shareFiles()?'<button type="button" class="chip" id="share-file">'+esc(t(st.results.items.length>1?"Send files":"Send file"))+'</button>':'')+
+    '<a class="chip wa" id="share-wa" href="https://wa.me/?text='+encodeURIComponent(msg)+'" target="_blank" rel="noopener">'+
+    '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.2a9.7 9.7 0 0 0-8.3 14.8L2.4 21.6l4.7-1.2A9.7 9.7 0 1 0 12 2.2zm0 17.7a8 8 0 0 1-4.1-1.1l-.3-.2-2.8.7.8-2.7-.2-.3A8 8 0 1 1 12 19.9zm4.4-6c-.2-.1-1.4-.7-1.7-.8-.2-.1-.4-.1-.5.1l-.8 1c-.1.2-.3.2-.5.1a6.6 6.6 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.5-.4h-.5a.9.9 0 0 0-.7.3 2.8 2.8 0 0 0-.9 2.1c0 1.2.9 2.4 1 2.6.1.2 1.8 2.7 4.3 3.8 1.6.7 2.2.7 3 .6.5-.1 1.4-.6 1.6-1.1.2-.6.2-1 .1-1.1l-.5-.2z"/></svg>'+
+    esc(t("Tell a friend on WhatsApp"))+'</a></div>';
+}
 function renderResults(){
   const r=st.results;const sec=$("#results");sec.hidden=!r;$("#chain").hidden=!r;syncStepper();if(!r)return;
   const before=r.items.reduce((a,x)=>a+(x.before||0),0),after=r.items.reduce((a,x)=>a+x.blob.size,0);
@@ -348,7 +359,7 @@ function renderResults(){
   $("#res-foot").innerHTML=(r.items.length>1?'<button type="button" class="btn primary big wide" id="zip-btn">'+esc(t("Download all (ZIP)"))+'</button>':'<button type="button" class="btn primary big wide" data-save="0">'+esc(t("Download {name}",{name:r.items[0].name}))+'</button>')+
     '<button type="button" class="btn quiet" id="again">'+esc(t("Start over with new files"))+'</button>'+
     (r.rated?'<p class="rate done" role="status">'+esc(t(r.rated==="yes"?"Thanks! Glad it worked.":"Sorry about that."))+(r.rated==="no"?' <button type="button" class="btn link" data-feedback>'+esc(t("Tell us what went wrong"))+'</button>':'')+'</p>'
-      :'<div class="rate"><span>'+esc(t("Did it work?"))+'</span><button type="button" class="chip" data-rate="yes">'+esc(t("Yes"))+'</button><button type="button" class="chip" data-rate="no">'+esc(t("No"))+'</button></div>');
+      :'<div class="rate"><span>'+esc(t("Did it work?"))+'</span><button type="button" class="chip" data-rate="yes">'+esc(t("Yes"))+'</button><button type="button" class="chip" data-rate="no">'+esc(t("No"))+'</button></div>')+shareRow();
   const kind=r.items.every(it=>/pdf$/i.test(it.name))?"pdf":r.items.every(it=>/\.(jpe?g|png|webp)$/i.test(it.name))?"image":null;
   const next=kind?OUT_TOOLS[kind].filter(k=>k!==st.tool&&(TOOLS[k].min<=r.items.length)):[];
   $("#chain").hidden=!next.length;
@@ -1058,8 +1069,9 @@ function selectTool(k,how){
   if(k==="resize")syncResizeDefaults();
   render();
   if(how==="click"){
-    try{history.pushState({tool:k},"","/"+SLUG[k]+"/");}catch(_){}
-    try{if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path:"/"+SLUG[k]+"/"});}catch(_){}
+    const url=(location.pathname.startsWith("/hi/")?"/hi/":"/")+SLUG[k]+"/";
+    try{history.pushState({tool:k},"",url);}catch(_){}
+    try{if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path:url});}catch(_){}
     document.title=t(TOOLS[k].name)+" – SaralPDF";
   }
 }
@@ -1113,6 +1125,8 @@ $("#run").addEventListener("click",run);
 $("#results").addEventListener("click",e=>{
   const s=e.target.closest("[data-save]");if(s){const it=st.results.items[+s.dataset.save];save(it.blob,it.name);return;}
   if(e.target.closest("#zip-btn")){saveZip();return;}
+  if(e.target.closest("#share-file")){const files=shareFiles();if(files)navigator.share({files}).then(()=>countEvent("share/"+st.tool+"/file",TOOLS[st.tool].name+": shared file")).catch(()=>{});return;}
+  if(e.target.closest("#share-wa"))countEvent("share/"+st.tool+"/whatsapp",TOOLS[st.tool].name+": told a friend");
   if(e.target.closest("#again"))startOver();
   const fx=e.target.closest("[data-fix]");if(fx)applyFix(fx);
   const rt=e.target.closest("[data-rate]");if(rt&&st.results&&!st.results.rated){st.results.rated=rt.dataset.rate;countEvent("rate/"+st.tool+"/"+rt.dataset.rate,TOOLS[st.tool].name+": "+rt.dataset.rate);renderResults();}
@@ -1247,7 +1261,7 @@ I.onChange(refreshLanguage);
 
 /* ---------- start ---------- */
 buildPresetSelect();
-{const pre=new URLSearchParams(location.search).get("preset")||(location.hash.match(/^#preset=(\w+)$/)||[])[1];if(pre&&PRESETS.some(p=>p.id===pre))$("#ex-preset").value=pre;}
+{const pre=new URLSearchParams(location.search).get("preset")||(location.hash.match(/^#preset=(\w+)$/)||[])[1]||page.preset;if(pre&&PRESETS.some(p=>p.id===pre))$("#ex-preset").value=pre;}
 syncPreset(true);syncPcHelp();syncRsHelp();
 const start=toolFromLocation()||page.tool||"img2pdf";
 st.tool=start;
