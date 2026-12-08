@@ -3,6 +3,7 @@
 "use strict";
 const $=s=>document.querySelector(s);
 const t=(s,v)=>window.SaralI18n?window.SaralI18n.t(s,v):s;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
 /* tools menu */
 const btn=$("#menu-btn"),menu=$("#tools");
@@ -28,8 +29,36 @@ if(q){
     document.querySelectorAll(".dgroup").forEach(g=>g.hidden=![...g.querySelectorAll("li")].some(li=>!li.hidden));
     $("#no-match").hidden=shown>0;
   };
-  q.addEventListener("input",filter);
-  q.addEventListener("keydown",e=>{if(e.key==="Enter"){const first=items.find(a=>!a.parentElement.hidden);if(first)location.href=first.href;}});
+  /* matches appear right under the box, so you see them without scrolling */
+  const pop=document.createElement("div");pop.className="search-pop";pop.id="search-pop";pop.setAttribute("role","listbox");pop.hidden=true;
+  document.body.appendChild(pop); // at page level, so the cards below the banner can't cover it
+  const box=q.closest(".search");
+  const place=()=>{if(pop.hidden)return;const r=box.getBoundingClientRect();pop.style.left=(r.left+scrollX)+"px";pop.style.top=(r.bottom+scrollY+8)+"px";pop.style.width=r.width+"px";};
+  addEventListener("resize",place);
+  q.setAttribute("aria-controls","search-pop");q.setAttribute("aria-autocomplete","list");
+  let active=-1;
+  const matches=()=>items.filter(a=>!a.parentElement.hidden);
+  const show=()=>{
+    if(!q.value.trim()){pop.hidden=true;return;}
+    const m=matches().slice(0,6);active=-1;
+    pop.innerHTML=m.length?m.map((a,i)=>'<a class="sp-item" role="option" id="sp-'+i+'" href="'+a.getAttribute("href")+'" data-tool="'+(a.dataset.tool||"")+'">'+
+      a.querySelector(".t-ico").outerHTML+'<span><span class="sp-name">'+esc(a.querySelector(".t-name").textContent)+'</span><span class="sp-desc">'+esc(a.querySelector(".t-desc").textContent)+'</span></span></a>').join("")
+      :'<p class="sp-none">'+esc(t("No tool matches. Try “photo”, “PDF” or a size like “50 KB”."))+'</p>';
+    pop.hidden=false;place();
+  };
+  const mark=i=>{const opts=[...pop.querySelectorAll(".sp-item")];if(!opts.length)return;active=(i+opts.length)%opts.length;
+    opts.forEach((o,k)=>o.classList.toggle("on",k===active));q.setAttribute("aria-activedescendant","sp-"+active);};
+  q.addEventListener("input",()=>{filter();show();});
+  q.addEventListener("focus",show);
+  q.addEventListener("keydown",e=>{
+    if(e.key==="ArrowDown"){e.preventDefault();mark(active+1);}
+    else if(e.key==="ArrowUp"){e.preventDefault();mark(active-1);}
+    else if(e.key==="Escape"){pop.hidden=true;}
+    else if(e.key==="Enter"){const o=pop.querySelectorAll(".sp-item")[Math.max(active,0)];if(o)location.href=o.href;}
+  });
+  document.addEventListener("click",e=>{if(!e.target.closest(".search")&&!e.target.closest(".search-pop"))pop.hidden=true;});
+  const go=$(".search-go");
+  if(go)go.addEventListener("click",e=>{const first=matches()[0];if(q.value.trim()&&first){e.preventDefault();location.href=first.href;}});
   document.querySelectorAll("[data-q]").forEach(b=>b.addEventListener("click",()=>{q.value=b.dataset.q;filter();q.focus();}));
 }
 

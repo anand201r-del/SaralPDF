@@ -309,13 +309,22 @@ function renderResults(){
     line+='<div class="fit '+(ok?"ok":"no")+'">'+esc(ok?"✓ "+t("Fits under {size}",{size:sizeLabel(r.fit)}):t("Over {size}",{size:sizeLabel(r.fit)}))+'</div>';}
   const formTool=["exam","compress","crop","bgremove"].includes(st.tool);
   $("#summary").innerHTML='<div>'+line+'</div><div class="stamp" aria-hidden="true"><b>'+esc(t(formTool?"Form ready":"Ready"))+'</b><small>'+esc(filesN(r.items.length))+'</small></div>';
-  $("#res-list").innerHTML=r.items.length>1||r.items[0].note||r.items[0].preview?r.items.map((it,i)=>{
+  r.items.forEach(it=>{if(!it.preview&&/^image\//.test(it.blob.type))it.preview=URL.createObjectURL(it.blob);});
+  const one=r.items.length===1?r.items[0]:null;
+  const fixes=fixesFor(r);
+  if(one&&one.orig&&one.preview){ // one image: show it before and after, so you can check it before uploading
+    if(!one.origUrl)one.origUrl=URL.createObjectURL(one.orig);
+    $("#res-list").innerHTML='<li class="cmp-li"><div class="cmp"><figure><img alt="" src="'+one.origUrl+'"><figcaption>'+esc(t("Before"))+' · '+fmt(one.before||one.orig.size)+'</figcaption></figure>'+
+      '<figure><img alt="" src="'+one.preview+'"><figcaption>'+esc(t("After"))+' · '+fmt(one.blob.size)+(one.dims?' · '+esc(one.dims.split(" → ").pop()):'')+'</figcaption></figure></div>'+
+      (one.note?'<div class="note">'+esc(one.note)+'</div>':'')+fixes+'</li>';
+  }else
+  $("#res-list").innerHTML=(r.items.length>1||r.items[0].note||r.items[0].preview?r.items.map((it,i)=>{
     let s=fmt(it.blob.size);
     if(it.before){const d=Math.round((1-it.blob.size/it.before)*100);s=fmt(it.before)+" → "+fmt(it.blob.size)+(d>0?' <span class="down">−'+d+'%</span>':d<0?' <span class="up">+'+(-d)+'%</span>':'');}
     if(it.dims)s+=", "+esc(it.dims);
     return '<li><div style="min-width:0;display:flex;gap:12px;align-items:center">'+(it.preview?'<div class="pv"><img alt="" src="'+it.preview+'"></div>':'')+'<div style="min-width:0"><div class="rn">'+esc(it.name)+'</div><div class="rs">'+s+'</div></div></div>'+
       (r.items.length>1?'<button type="button" class="btn" data-save="'+i+'">'+esc(t("Download"))+'</button>':'<span></span>')+(it.note?'<div class="note">'+esc(it.note)+'</div>':'')+'</li>';
-  }).join(""):"";
+  }).join(""):"")+(fixes?'<li class="fix-li">'+fixes+'</li>':"");
   $("#res-foot").innerHTML=(r.items.length>1?'<button type="button" class="btn primary big wide" id="zip-btn">'+esc(t("Download all (ZIP)"))+'</button>':'<button type="button" class="btn primary big wide" data-save="0">'+esc(t("Download {name}",{name:r.items[0].name}))+'</button>')+
     '<button type="button" class="btn quiet" id="again">'+esc(t("Start over with new files"))+'</button>';
   const kind=r.items.every(it=>/pdf$/i.test(it.name))?"pdf":r.items.every(it=>/\.(jpe?g|png|webp)$/i.test(it.name))?"image":null;
@@ -323,6 +332,20 @@ function renderResults(){
   $("#chain").hidden=!next.length;
   $("#chain").innerHTML='<p>'+esc(t(r.items.length>1?"Do more with these files":"Do more with this file"))+'</p><div class="chips">'+next.map(k=>'<button type="button" class="chip" data-chain="'+k+'">'+esc(t(TOOLS[k].name))+'</button>').join("")+'</div>';
   syncMbar();
+}
+const NEXT_KB=[10,20,30,50,100,150,200,300,500,1024,1536,2048,3072,5120];
+function fixesFor(r){
+  if(!r.fit||r.items.every(it=>it.blob.size<=r.fit*1024)||!SIZE_BOX[st.tool])return "";
+  const b=[];
+  if(st.tool==="pdfcompress"&&!$("#pc-gray").checked)b.push('<button type="button" class="chip" data-fix="gray">'+esc(t("Try black and white"))+'</button>');
+  const up=NEXT_KB.find(k=>k>r.fit);if(up)b.push('<button type="button" class="chip" data-fix="kb" data-kb="'+up+'">'+esc(t("Allow {size}",{size:sizeLabel(up)}))+'</button>');
+  return b.length?'<div class="fixes"><span>'+esc(t("Still over the limit? Try:"))+'</span>'+b.join("")+'</div>':"";
+}
+function applyFix(btn){
+  if(st.busy)return;const box=SIZE_BOX[st.tool];
+  if(btn.dataset.fix==="gray")$("#pc-gray").checked=true;
+  else if(box){setSize(box[1],box[2],+btn.dataset.kb);markSize[st.tool]();rememberSize(st.tool);}
+  run();
 }
 async function continueWith(k){
   const r=st.results;if(!r||st.busy)return;
@@ -576,7 +599,7 @@ async function runCompress(files){
   const o={mode:radio("cp-mode"),q:+$("#cp-q").value/100,kb:sizeKb("#cp-kb","#cp-unit")||100,grow:$("#cp-grow").checked,fmt:$("#cp-fmt").value,maxw:+$("#cp-maxw").value};
   const items=[];
   for(let i=0;i<files.length;i++){const f=files[i];prog(i,files.length,t("Compressing {i} of {n}",{i:i+1,n:files.length})+" · "+f.name);await tick();
-    try{const r=await compressOne(f,o);items.push({name:base(f.name)+(r.kept?"":"-compressed")+"."+extFor(r.type),blob:r.blob,before:f.size,dims:r.dims,note:r.note});}
+    try{const r=await compressOne(f,o);items.push({name:base(f.name)+(r.kept?"":"-compressed")+"."+extFor(r.type),blob:r.blob,before:f.size,dims:r.dims,note:r.note,orig:f.file});}
     catch(e){addErr(t("Skipped “{name}”: the image couldn't be read.",{name:f.name}));}}
   if(!items.length)throw new Error(t("No images could be compressed."));
   return {items,compare:true,label:o.mode==="target"?t("target {size} each",{size:sizeLabel(o.kb)}):t("quality {q}",{q:Math.round(o.q*100)}),fit:o.mode==="target"?o.kb:0,zipName:"saralpdf-compressed.zip"};
@@ -595,7 +618,7 @@ async function runResize(files){
       const type=fmtSel==="keep"?origType(f):fmtSel;
       const c=canvasFor(img,w,h,type==="image/jpeg");let blob=await toBlob(c,type,0.92);
       if(phys&&blob.type==="image/jpeg")blob=await setJpegDpi(blob,dpi);
-      items.push({name:base(f.name)+"-"+w+"x"+h+"."+extFor(blob.type||type),blob,before:f.size,dims:iw+" × "+ih+" → "+w+" × "+h+" px"});
+      items.push({name:base(f.name)+"-"+w+"x"+h+"."+extFor(blob.type||type),blob,before:f.size,dims:iw+" × "+ih+" → "+w+" × "+h+" px",orig:f.file});
     }catch(e){addErr(t("Skipped “{name}”: the image couldn't be read.",{name:f.name}));}}
   if(!items.length)throw new Error(t("No images could be resized."));
   return {items,compare:true,label:mode==="pct"?t("scaled to {n}%",{n:Math.round(pct*100)}):t(lock?"fit within {w} × {h} px":"exactly {w} × {h} px",{w:W,h:H})+(phys?" · "+(+$("#rs-w").value)+" × "+(+$("#rs-h").value)+" "+unit+" @ "+dpi+" DPI":""),zipName:"saralpdf-resized.zip"};
@@ -644,7 +667,7 @@ async function runConvert(files){
     try{
       const img=await imgFromFile(f.file);const c=canvasFor(img,img.naturalWidth,img.naturalHeight,type==="image/jpeg");
       const blob=await toBlob(c,type,type==="image/png"?undefined:q);
-      items.push({name:base(f.name)+"."+extFor(type),blob,before:f.origSize||f.size,dims:c.width+" × "+c.height+" px",note:f.converted?t("Converted from iPhone HEIC."):""});
+      items.push({name:base(f.name)+"."+extFor(type),blob,before:f.origSize||f.size,dims:c.width+" × "+c.height+" px",note:f.converted?t("Converted from iPhone HEIC."):"",orig:f.file});
     }catch(e){addErr(t("Skipped “{name}”: the image couldn't be read.",{name:f.name}));}}
   if(!items.length)throw new Error(t("No images could be converted."));
   return {items,compare:true,label:t("converted to {f}",{f:extFor(type).toUpperCase()}),zipName:"saralpdf-converted.zip"};
@@ -955,6 +978,7 @@ $("#results").addEventListener("click",e=>{
   const s=e.target.closest("[data-save]");if(s){const it=st.results.items[+s.dataset.save];save(it.blob,it.name);return;}
   if(e.target.closest("#zip-btn")){saveZip();return;}
   if(e.target.closest("#again"))startOver();
+  const fx=e.target.closest("[data-fix]");if(fx)applyFix(fx);
 });
 $("#chain").addEventListener("click",e=>{const c=e.target.closest("[data-chain]");if(c)continueWith(c.dataset.chain);});
 $("#try-example").addEventListener("click",()=>{loadSamples();});
@@ -998,6 +1022,26 @@ function syncSizeEst(){
     return setEst("#i2p-est",esc(t("{n} images, {from} → PDF under {size}",{n:ok.length,from:fmt(tot),size})));
   }
 }
+const SIZE_KEY="saral-size-";
+function rememberSize(tool){
+  const b=SIZE_BOX[tool];if(!b)return;
+  try{localStorage.setItem(SIZE_KEY+tool,JSON.stringify({kb:sizeKb(b[1],b[2]),mode:b[0]?radio(b[0]):""}));}catch(_){}
+}
+function restoreSizes(){
+  Object.entries(SIZE_BOX).forEach(([tool,b])=>{
+    let v=null;try{v=JSON.parse(localStorage.getItem(SIZE_KEY+tool)||"null");}catch(_){}
+    if(!v)return;
+    if(v.kb>0)setSize(b[1],b[2],v.kb);else if(tool==="img2pdf")$(b[1]).value="";
+    if(b[0]&&v.mode){const r=document.querySelector('input[name="'+b[0]+'"][value="'+v.mode+'"]');if(r)r.checked=true;}
+    markSize[tool]();
+  });
+  syncCpMode();syncPcMode();
+}
+Object.entries(SIZE_BOX).forEach(([tool,b])=>{
+  [b[1],b[2],b[3]].forEach(sel=>["change","click"].forEach(ev=>$(sel).addEventListener(ev,()=>rememberSize(tool))));
+  $(b[1]).addEventListener("input",()=>rememberSize(tool));
+  if(b[0])document.querySelectorAll('input[name="'+b[0]+'"]').forEach(r=>r.addEventListener("change",()=>rememberSize(tool)));
+});
 /* preset a target size from the page (e.g. /compress-pdf-to-200kb/) or from ?kb=200 */
 function applyTargetKb(tool,kb){
   const b=SIZE_BOX[tool];if(!b||!(kb>0))return;
@@ -1070,7 +1114,7 @@ buildPresetSelect();
 syncPreset(true);syncPcHelp();syncRsHelp();
 const start=toolFromLocation()||page.tool||"img2pdf";
 st.tool=start;
-syncPcMode();applyTargetKb(start,+new URLSearchParams(location.search).get("kb")||page.kb);
+syncPcMode();restoreSizes();applyTargetKb(start,+new URLSearchParams(location.search).get("kb")||page.kb);
 selectTool(start,"init");
 if(location.hash&&FROM_SLUG[location.hash.slice(1)])requestAnimationFrame(()=>$("#tools-sec").scrollIntoView({block:"start"}));
 })();

@@ -105,3 +105,49 @@ body{padding-top:0;padding-bottom:0}
 .site-foot .tfj-name{font-size:13.5px;font-weight:800;letter-spacing:-.02em;color:#fff;white-space:nowrap}
 .site-foot .tfj-name b{color:#00e676;font-weight:800}
 .sf-bottom{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 20px;margin-top:36px;padding:18px 0 22px;border-top:1px solid var(--nv-line);color:var(--nv-quiet);font-size:13px}
+
+/* ---------- search suggestions (home) ---------- */
+.hero .search{position:relative}
+.search-pop{position:absolute;z-index:60;background:var(--surface,#fff);color:var(--ink,#141a2e);border:1px solid var(--line,#dde2eb);border-radius:14px;box-shadow:0 18px 40px rgba(1,24,55,.25);padding:6px;max-height:min(420px,60vh);overflow:auto}
+.sp-item{display:flex;align-items:center;gap:12px;padding:9px 10px;border-radius:10px;color:inherit;text-decoration:none}
+.sp-item:hover,.sp-item.on{background:var(--cs,var(--sunk,#eaeef5))}
+.sp-item .t-ico{width:34px;height:34px;flex:none}
+.sp-item>span{display:flex;flex-direction:column;min-width:0}
+.sp-name{font-weight:650;font-size:14.5px}
+.sp-desc{font-size:12.5px;color:var(--muted,#586078);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sp-none{margin:0;padding:12px;font-size:14px;color:var(--muted,#586078)}
+
+/* ---------- result: before / after, and one-tap fixes ---------- */
+.cmp-li{display:block!important}
+.cmp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.cmp figure{margin:0;display:flex;flex-direction:column;gap:6px}
+.cmp img{width:100%;height:180px;object-fit:contain;background:repeating-conic-gradient(var(--sunk) 0 25%,var(--surface) 0 50%) 0 0/16px 16px;border:1px solid var(--line);border-radius:10px}
+.cmp figcaption{font-size:13px;color:var(--muted);text-align:center}
+.cmp figure+figure figcaption{color:var(--ink);font-weight:650}
+.cmp-li .note{margin-top:10px}
+.fix-li{display:block!important}
+.fixes{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px;font-size:13.5px;color:var(--muted)}
+.fixes .chip{border-color:var(--pen);color:var(--pen);background:var(--pen-soft)}
+
+/* ---------- phones: tools sooner ---------- */
+@media (max-width:760px){
+  .hero{padding:22px 0 22px;gap:18px}
+  .hero-badge{margin-bottom:10px}
+  .hero p{font-size:15.5px}
+  .hero .sizes-card{padding:14px 14px 4px}
+  .hero .sizes-card h2{font-size:18px}
+  .hero .sizes-card .sc-sub{display:none}
+  .hero .sc-row{padding:10px 0}
+  .hero .sc-row h3{margin-bottom:6px}
+  .hero .sc-row .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:-14px;padding-right:14px}
+  .hero .sc-row .chips::-webkit-scrollbar{display:none}
+  .hero .sc-row .chip{flex:none}
+  .hero+.how{margin-top:0}
+  .how-steps{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  .how-steps li{flex-direction:column;align-items:center;text-align:center;gap:6px;padding:10px 6px;box-shadow:var(--shadow-1)}
+  .how-steps li div span{display:none}
+  .how-steps strong{font-size:13.5px}
+  .how-n{width:28px;height:28px;font-size:14px}
+  .how-steps li::after{display:none}
+}
+@media (max-width:620px){.sh-more{order:-1;border-right:1px solid var(--nv-line)}}
