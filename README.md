@@ -45,6 +45,24 @@ Then open http://localhost:8000 in Chrome or Edge.
 
 A local server is recommended instead of double-clicking the file, because the background remover downloads its AI model and some browsers restrict that on `file://` pages.
 
+## Tests
+
+`tests/smoke.js` checks every page (one H1, title, description, canonical, JSON-LD, duplicate ids, links, hreflang, sitemap), then uses a real browser to:
+
+- check that every page fits a 320 px phone;
+- run the main tools with the example files;
+- check the Hindi pages and the home search.
+
+GitHub Actions runs it on every pull request (`.github/workflows/tests.yml`). To run it yourself:
+
+```bash
+npm install --no-save playwright && npx playwright install chromium
+```
+
+```bash
+node tests/smoke.js
+```
+
 ## Deploy free on GitHub Pages
 
 1. Create a new repository, for example `saralpdf`, and upload `index.html` and `README.md`.

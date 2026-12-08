@@ -221,7 +221,7 @@ function addFiles(list){
     if(isHeic){item.heic=true;item.info=t("Converting iPhone photo…");}
     st.files.push(item);added++;prepare(item);
   }
-  if(added){st.results=null;if(TOOLS[st.tool].editor&&!fileById(st.sel))st.sel=st.files.find(x=>x.kind==="image")?.id||null;}
+  if(added){dropResults();if(TOOLS[st.tool].editor&&!fileById(st.sel))st.sel=st.files.find(x=>x.kind==="image")?.id||null;}
   render();
 }
 async function prepare(item){
@@ -329,6 +329,10 @@ function shareRow(){
     '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.2a9.7 9.7 0 0 0-8.3 14.8L2.4 21.6l4.7-1.2A9.7 9.7 0 1 0 12 2.2zm0 17.7a8 8 0 0 1-4.1-1.1l-.3-.2-2.8.7.8-2.7-.2-.3A8 8 0 1 1 12 19.9zm4.4-6c-.2-.1-1.4-.7-1.7-.8-.2-.1-.4-.1-.5.1l-.8 1c-.1.2-.3.2-.5.1a6.6 6.6 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.5-.4h-.5a.9.9 0 0 0-.7.3 2.8 2.8 0 0 0-.9 2.1c0 1.2.9 2.4 1 2.6.1.2 1.8 2.7 4.3 3.8 1.6.7 2.2.7 3 .6.5-.1 1.4-.6 1.6-1.1.2-.6.2-1 .1-1.1l-.5-.2z"/></svg>'+
     esc(t("Tell a friend on WhatsApp"))+'</a></div>';
 }
+/* clear the results and free their preview images, so repeated runs don't keep old images in memory */
+function dropResults(){const r=st.results;
+  if(r&&r.items)r.items.forEach(it=>{if(it.preview)URL.revokeObjectURL(it.preview);if(it.origUrl)URL.revokeObjectURL(it.origUrl);});
+  st.results=null;}
 function renderResults(){
   const r=st.results;const sec=$("#results");sec.hidden=!r;$("#chain").hidden=!r;syncStepper();if(!r)return;
   if(r.report){renderReport(r);return;}
@@ -380,13 +384,15 @@ function fixesFor(r){
 function applyFix(btn){
   if(st.busy)return;const box=SIZE_BOX[st.tool];
   if(btn.dataset.fix==="gray")$("#pc-gray").checked=true;
-  else if(box){setSize(box[1],box[2],+btn.dataset.kb);markSize[st.tool]();rememberSize(st.tool);}
+  else if(box){ // a bigger limit only helps in target-size mode, so make sure that mode is on
+    if(box[0]){const r=document.querySelector('input[name="'+box[0]+'"][value="target"]');if(r&&!r.checked){r.checked=true;syncCpMode();syncPcMode();}}
+    setSize(box[1],box[2],+btn.dataset.kb);markSize[st.tool]();rememberSize(st.tool);}
   run();
 }
 async function continueWith(k){
   const r=st.results;if(!r||st.busy)return;
   const files=r.items.map(it=>new File([it.blob],it.name,{type:it.blob.type||(/pdf$/i.test(it.name)?"application/pdf":"image/jpeg")}));
-  st.files=[];st.results=null;st.sel=null;
+  st.files=[];dropResults();st.sel=null;
   selectTool(k,"click");addFiles(files);
   $("#work").scrollIntoView({behavior:"smooth",block:"start"});
 }
@@ -1151,7 +1157,7 @@ function renderReport(r){
   $("#chain").hidden=true;syncMbar();
 }
 /* fix what the checker found: the same files go to the exam tool with the same exam chosen */
-function fixInExam(){if(st.busy)return;st.results=null;st.files.forEach(f=>f.crop=null);selectTool("exam","click");$("#work").scrollIntoView({behavior:"smooth",block:"start"});}
+function fixInExam(){if(st.busy)return;dropResults();st.files.forEach(f=>f.crop=null);selectTool("exam","click");$("#work").scrollIntoView({behavior:"smooth",block:"start"});}
 
 /* ---------- exam: photo and signature together ---------- */
 function examPair(){ // the photo and signature presets of the chosen exam, when it has both
@@ -1174,7 +1180,7 @@ const RUN={img2pdf:runImg2Pdf,pdf2img:runPdf2Img,merge:runMerge,pdfcompress:runP
 function countEvent(path,title){try{if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path,title:title||path,event:true});}catch(_){}}
 async function run(){
   if(st.busy)return;const files=st.files.filter(f=>!f.bad);if(files.length<TOOLS[st.tool].min)return;
-  st.busy=true;errs=[];showErrors();st.results=null;renderResults();updateRun();
+  st.busy=true;errs=[];showErrors();dropResults();renderResults();updateRun();
   try{const l=TOOL_LIBS[st.tool];if(l&&(st.tool!=="enhance"||files.some(f=>f.kind==="pdf"))){if(!l.every(n=>libP[n]))prog(0,1,t("Loading PDF tools…"));await need(...l);}
     st.results=await RUN[st.tool](files);countEvent("tool/"+st.tool+"/done",TOOLS[st.tool].name);toast(st.results.report?t("Check finished."):st.results.items.length>1?t("Done. Your files are ready to download."):t("Done. Your file is ready to download."));}
   catch(e){addErr(e.message||t("Something went wrong while processing."));}
@@ -1231,7 +1237,7 @@ function syncPreset(apply){
   $("#ex-both-help").hidden=!examBoth();
   if(pair)$("#ex-both-help").textContent=t("Add your photo first, then your signature. You get both: {photo} and {sign}.",{photo:t(pair.photo.name),sign:t(pair.sign.name)});
 }
-$("#ex-both").addEventListener("change",()=>{st.files.forEach(f=>f.crop=null);st.results=null;syncPreset(false);renderFiles();renderResults();renderEditor();});
+$("#ex-both").addEventListener("change",()=>{st.files.forEach(f=>f.crop=null);dropResults();syncPreset(false);renderFiles();renderResults();renderEditor();});
 $("#ex-preset").addEventListener("change",()=>{syncPreset(true);st.files.forEach(f=>f.crop=null);renderEditor();});
 ["#ex-w","#ex-h","#ex-min","#ex-max"].forEach(s=>$(s).addEventListener("input",()=>{syncPreset(false);if(s==="#ex-w"||s==="#ex-h"){st.files.forEach(f=>f.crop=null);renderEditor();}}));
 
@@ -1239,7 +1245,7 @@ $("#ex-preset").addEventListener("change",()=>{syncPreset(true);st.files.forEach
 function selectTool(k,how){
   if(!TOOLS[k]||st.busy)return;
   if(k===st.tool&&how!=="init")return;
-  st.tool=k;st.results=null;errs=[];warmLibs(k);
+  st.tool=k;dropResults();errs=[];warmLibs(k);
   st.files=st.files.filter(f=>accepts(TOOLS[k],f.kind));
   if(TOOLS[k].editor&&!fileById(st.sel))st.sel=st.files.find(x=>x.img)?.id||null;
   if(k==="resize")syncResizeDefaults();
@@ -1283,7 +1289,7 @@ ul.addEventListener("click",e=>{
   if(a==="rm"){const [r]=st.files.splice(i,1);if(r.thumb&&r.kind==="image")URL.revokeObjectURL(r.thumb);if(st.sel===id)st.sel=null;}
   else if(a==="up"&&i>0)[st.files[i-1],st.files[i]]=[st.files[i],st.files[i-1]];
   else if(a==="down"&&i<st.files.length-1)[st.files[i+1],st.files[i]]=[st.files[i],st.files[i+1]];
-  st.results=null;renderFiles();updateRun();renderResults();renderEditor();
+  dropResults();renderFiles();updateRun();renderResults();renderEditor();
   const nb=ul.querySelector('[data-id="'+id+'"] [data-act="'+a+'"]');if(nb&&!nb.disabled)nb.focus();
 });
 let dragId=null;
@@ -1294,9 +1300,9 @@ ul.addEventListener("dragover",e=>{if(dragId==null)return;e.preventDefault();e.s
 ul.addEventListener("drop",e=>{if(dragId==null)return;e.preventDefault();e.stopPropagation();const li=e.target.closest("li");if(!li)return;
   const tid=+li.dataset.id;if(tid===dragId)return;const after=li.classList.contains("drop-after");
   const from=st.files.findIndex(f=>f.id===dragId);const [m]=st.files.splice(from,1);let to=st.files.findIndex(f=>f.id===tid);if(after)to++;st.files.splice(to,0,m);
-  dragId=null;st.results=null;renderFiles();renderResults();});
+  dragId=null;dropResults();renderFiles();renderResults();});
 $("#clear").addEventListener("click",startOver);
-function startOver(){if(st.busy)return;st.files.forEach(f=>{if(f.thumb&&f.kind==="image")URL.revokeObjectURL(f.thumb);});st.files=[];st.results=null;st.sel=null;errs=[];render();}
+function startOver(){if(st.busy)return;st.files.forEach(f=>{if(f.thumb&&f.kind==="image")URL.revokeObjectURL(f.thumb);});st.files=[];dropResults();st.sel=null;errs=[];render();}
 $("#run").addEventListener("click",run);
 $("#results").addEventListener("click",e=>{
   const s=e.target.closest("[data-save]");if(s){const it=st.results.items[+s.dataset.save];save(it.blob,it.name);return;}
