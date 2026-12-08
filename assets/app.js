@@ -5,7 +5,21 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const tick=()=>new Promise(r=>setTimeout(r,0));
 const I=window.SaralI18n;const t=I.t;
-if(window.pdfjsLib){try{pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";}catch(e){}}
+/* PDF libraries load only when a tool needs them, so photo tools stay light on mobile data */
+const CDN="https://cdnjs.cloudflare.com/ajax/libs/";
+const LIBS={pdflib:CDN+"pdf-lib/1.17.1/pdf-lib.min.js",pdfjs:CDN+"pdf.js/3.11.174/pdf.min.js",jszip:CDN+"jszip/3.10.1/jszip.min.js"};
+const libP={};
+function loadScript(src){return new Promise((res,rej)=>{const el=document.createElement("script");el.src=src;el.onload=res;el.onerror=()=>rej(new Error("lib"));document.head.appendChild(el);});}
+function need(...names){
+  return Promise.all(names.map(n=>libP[n]||(libP[n]=loadScript(LIBS[n]).then(()=>{
+    if(n==="pdfjs")pdfjsLib.GlobalWorkerOptions.workerSrc=CDN+"pdf.js/3.11.174/pdf.worker.min.js";
+  }).catch(e=>{delete libP[n];throw new Error(t("Couldn't load the PDF tools. Check your internet connection and try again."));}))));
+}
+/* which libraries each tool needs to run (reading PDFs also needs pdfjs, loaded when a PDF is added) */
+const TOOL_LIBS={img2pdf:["pdflib"],merge:["pdflib"],pdfcompress:["pdflib","pdfjs"],pdf2img:["pdfjs"],pdfpages:["pdflib","pdfjs"],enhance:["pdflib","pdfjs"]};
+/* on PDF tool pages, start loading in the background once the page is ready, so the first tap isn't kept waiting */
+function warmLibs(k){const l=TOOL_LIBS[k];if(!l||k==="enhance")return;const go=()=>need(...l).catch(()=>{});
+  if("requestIdleCallback" in window)requestIdleCallback(go,{timeout:2500});else setTimeout(go,800);}
 
 /* ---------- tools ---------- */
 const TOOLS={
@@ -167,6 +181,7 @@ async function save(blob,filename){
 function uniqueNames(items){const seen={};return items.map(it=>{let n=it.name;if(seen[n]){const b=base(n),e=n.slice(b.length);let i=2;while(seen[b+"-"+i+e])i++;n=b+"-"+i+e;}seen[n]=1;return n;});}
 async function saveZip(){
   const r=st.results;if(!r)return;
+  try{await need("jszip");}catch(e){toast(e.message);return;}
   const zip=new JSZip();const names=uniqueNames(r.items);
   r.items.forEach((it,i)=>zip.file(names[i],it.blob));
   const btn=$("#zip-btn");if(btn){btn.disabled=true;btn.textContent=t("Packing ZIP…");}
@@ -223,7 +238,7 @@ async function makeThumb(item){
       if(st.tool==="resize"&&st.files.find(x=>x.w)===item)syncResizeDefaults();
       if(TOOLS[st.tool].editor&&(st.sel===item.id||!fileById(st.sel))){st.sel=item.id;renderEditor();}
     }else{
-      const doc=await pdfjsLib.getDocument({data:new Uint8Array(await item.file.arrayBuffer())}).promise;
+      await need("pdfjs");const doc=await pdfjsLib.getDocument({data:new Uint8Array(await item.file.arrayBuffer())}).promise;
       item.pages=doc.numPages;item.info=pages(doc.numPages);
       const p=await doc.getPage(1);const v0=p.getViewport({scale:1});const v=p.getViewport({scale:112/Math.max(v0.width,v0.height)});
       const c=document.createElement("canvas");c.width=Math.ceil(v.width);c.height=Math.ceil(v.height);
@@ -233,6 +248,7 @@ async function makeThumb(item){
     console.warn("SaralPDF: couldn't read",item.name,e);
     item.bad=true;
     if(isLockedErr(e)){item.locked=true;item.info=t("Password-protected");}
+    else if(/PDF tools/.test(e.message||""))item.info=e.message;
     else item.info=item.kind==="pdf"?t("Can't open this PDF"):t("Can't read this image");
   }
   renderFiles();updateRun();
@@ -530,7 +546,7 @@ function parseRange(str,max){
   return [...out].sort((x,y)=>x-y);
 }
 function closeDoc(d){try{if(d&&typeof d.destroy==="function")d.destroy();else if(d&&typeof d.cleanup==="function")d.cleanup();}catch(_){}}
-async function openPdf(f){return pdfjsLib.getDocument({data:new Uint8Array(await f.file.arrayBuffer())}).promise;}
+async function openPdf(f){await need("pdfjs");return pdfjsLib.getDocument({data:new Uint8Array(await f.file.arrayBuffer())}).promise;}
 const pdfErr=(f,e)=>isLockedErr(e)?t("“{name}” is password-protected. Remove the password and try again.",{name:f.name}):t("“{name}” couldn't be opened. It may be damaged.",{name:f.name});
 async function runPdf2Img(files){
   const type=radio("p2i-fmt"),dpi=+$("#p2i-dpi").value,rangeStr=$("#p2i-pages").value;
@@ -934,7 +950,7 @@ function enhanceCanvas(c,mode,lvl,color){
   ctx.putImageData(im,0,0);
 }
 async function runEnhance(files){
-  const {PDFDocument}=PDFLib;const pick=radio("en-mode"),lvl=radio("en-lvl"),color=$("#en-color").value,dpi=+$("#en-dpi").value;
+  const {PDFDocument}=window.PDFLib||{};const pick=radio("en-mode"),lvl=radio("en-lvl"),color=$("#en-color").value,dpi=+$("#en-dpi").value;
   const total=files.reduce((a,f)=>a+(f.kind==="pdf"?(f.pages||1):1),0);let done=0;const items=[];
   for(const f of files){
     const mode=pick==="auto"?(f.kind==="pdf"?"doc":"photo"):pick;
@@ -978,7 +994,8 @@ function countEvent(path,title){try{if(window.goatcounter&&window.goatcounter.co
 async function run(){
   if(st.busy)return;const files=st.files.filter(f=>!f.bad);if(files.length<TOOLS[st.tool].min)return;
   st.busy=true;errs=[];showErrors();st.results=null;renderResults();updateRun();
-  try{st.results=await RUN[st.tool](files);countEvent("tool/"+st.tool+"/done",TOOLS[st.tool].name);toast(st.results.items.length>1?t("Done. Your files are ready to download."):t("Done. Your file is ready to download."));}
+  try{const l=TOOL_LIBS[st.tool];if(l&&(st.tool!=="enhance"||files.some(f=>f.kind==="pdf"))){if(!l.every(n=>libP[n]))prog(0,1,t("Loading PDF tools…"));await need(...l);}
+    st.results=await RUN[st.tool](files);countEvent("tool/"+st.tool+"/done",TOOLS[st.tool].name);toast(st.results.items.length>1?t("Done. Your files are ready to download."):t("Done. Your file is ready to download."));}
   catch(e){addErr(e.message||t("Something went wrong while processing."));}
   finally{st.busy=false;progDone();updateRun();renderResults();
     if(st.results)$("#results").scrollIntoView({behavior:"smooth",block:"nearest"});}
@@ -1035,7 +1052,7 @@ $("#ex-preset").addEventListener("change",()=>{syncPreset(true);st.files.forEach
 function selectTool(k,how){
   if(!TOOLS[k]||st.busy)return;
   if(k===st.tool&&how!=="init")return;
-  st.tool=k;st.results=null;errs=[];
+  st.tool=k;st.results=null;errs=[];warmLibs(k);
   st.files=st.files.filter(f=>accepts(TOOLS[k],f.kind));
   if(TOOLS[k].editor&&!fileById(st.sel))st.sel=st.files.find(x=>x.img)?.id||null;
   if(k==="resize")syncResizeDefaults();

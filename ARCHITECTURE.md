@@ -118,10 +118,10 @@ flowchart TB
 
 Script load order on each page:
 
-1. `hi.js` defines the Hindi dictionary.
+1. `hi.js` (the Hindi dictionary) is loaded only for Hindi users: `i18n-core.js` writes it in before the other scripts when Hindi is already chosen, or fetches it when someone taps the Hindi button.
 2. `i18n-core.js` exposes `SaralI18n.t()` and the language button.
 3. `ui.js` wires the tools menu, the home search and the feedback dialog.
-4. On tool pages only: pdf-lib, JSZip and PDF.js from cdnjs, then `window.SARAL_PAGE = {tool: "..."}`, then `app.js`.
+4. On tool pages only: `window.SARAL_PAGE = {tool: "..."}`, then `app.js`. pdf-lib, PDF.js and JSZip are not in the page: `app.js` loads them from cdnjs only when a tool needs them (`need()`), and in the background on PDF tool pages.
 
 The home page is a lightweight tool directory with search (English and Hindi keywords) and loads no PDF libraries at all.
 
