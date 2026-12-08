@@ -161,3 +161,6 @@ body{padding-top:0;padding-bottom:0}
 /* Hindi: letter-spacing pulls Devanagari letters apart, so turn it off when the page is in Hindi */
 html:lang(hi) body *{letter-spacing:normal!important}
 html:lang(hi) .kicker,html:lang(hi) .card .kicker{font-family:var(--f-body)}
+
+/* the "हिंदी" label on English pages uses the device's own Devanagari font, so English visitors never download a Hindi web font */
+#lang-btn[lang="hi"] span{font-family:system-ui,"Nirmala UI","Mangal",sans-serif}
