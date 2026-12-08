@@ -169,3 +169,19 @@ html:lang(hi) .kicker,html:lang(hi) .card .kicker{font-family:var(--f-body)}
 .share-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;margin-top:10px;font-size:14px;color:var(--muted)}
 .share-row .chip{display:inline-flex;align-items:center;gap:6px;text-decoration:none}
 .share-row .wa svg{width:16px;height:16px;color:#1a9e4b}
+
+/* photo checker report */
+.chk-li{display:block!important}
+.chk-head{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.chk{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.chk li{display:flex;gap:10px;align-items:flex-start;font-size:14.5px;line-height:1.45;color:var(--ink);padding:0;border:0}
+.chk .ci{flex:none;width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:13px}
+.chk .ok .ci{background:#dff3e6;color:#18794e}
+.chk .warn .ci{background:#fff1d6;color:#9a5b00}
+.chk .bad .ci{background:#fde2e1;color:#b42318}
+.chk-note{display:block!important}
+.chk-note .help{margin:0;font-size:13.5px}
+.stamp.no{color:#b42318;border-color:#b42318}
+.badge.role{background:var(--pen-soft);color:var(--pen)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .chk .ok .ci{background:#173b2a;color:#7ee2a8}:root:not([data-theme="light"]) .chk .warn .ci{background:#3d2e10;color:#f5c26b}:root:not([data-theme="light"]) .chk .bad .ci{background:#46191a;color:#ff9b94}}
+#res-foot .btn.wide{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

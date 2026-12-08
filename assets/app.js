@@ -33,12 +33,14 @@ const TOOLS={
   exam:{h1:"Exam photo and signature resizer",name:"Exam Photo & Signature",hint:"SSC · IBPS · NEET",accept:"image",editor:true,isNew:true,lede:"Make your photo or signature match an exam form in one step: <strong>exact size in pixels and the right KB range</strong>.",btn:"Make exam file",min:1},
   convert:{h1:"Convert images: HEIC, JPG, PNG, WebP",name:"Convert Image",hint:"HEIC · JPG · PNG",accept:"image",isNew:true,lede:"Change image format: <strong>iPhone HEIC to JPG</strong>, PNG to JPG, JPG to PNG, or to WebP.",btn:"Convert images",min:1},
   enhance:{h1:"Enhance photos and scanned documents",name:"Enhance Quality",hint:"IMG · PDF",accept:"any",lede:"Make photos <strong>brighter and sharper</strong>, and turn grey, shadowy phone scans into <strong>clean white pages with dark text</strong>. Works on images and every page of a PDF.",btn:"Enhance",min:1},
+  signclean:{h1:"Clean up a signature photo",name:"Clean Signature",hint:"SIGN → WHITE",accept:"image",isNew:true,lede:"Turn a phone photo of your signature into <strong>dark ink on clean white paper</strong>. Shadows go, and the empty space is trimmed.",btn:"Clean signature",min:1},
+  check:{h1:"Photo checker: will the form accept it?",name:"Photo Checker",hint:"✓ READY?",accept:"image",isNew:true,lede:"Check a photo or signature <strong>before you upload</strong>: file type, KB size, pixels, shape, background and brightness. One tap fixes what fails.",btn:"Check photo",min:1},
   namedate:{h1:"Add name and date on photo",name:"Name & Date on Photo",hint:"NAME · DATE",accept:"image",isNew:true,lede:"Add your <strong>name and the date</strong> below or on your photo, as many exam forms ask, and keep it under the KB limit.",btn:"Add name and date",min:1},
   joinps:{h1:"Join photo and signature into one image",name:"Join Photo & Signature",hint:"PHOTO + SIGN",accept:"image",reorder:true,isNew:true,lede:"Put your <strong>photo and signature in one image</strong>, one above the other or side by side, for forms that ask for a single upload.",btn:"Join images",min:2},
   pdfpages:{h1:"Split PDF: keep, delete or rotate pages",name:"Split PDF",hint:"PAGES",accept:"pdf",isNew:true,lede:"<strong>Pick the pages</strong> you need: save them as a new PDF, delete the ones you don't, or turn sideways pages the right way up. Text stays sharp.",btn:"Save PDF",min:1},
   bgremove:{h1:"Remove the background from a photo",name:"Remove Background",hint:"AI · PNG",accept:"image",lede:"Cut out the person or object in a photo and get a <strong>transparent PNG</strong>, or place it on white for ID and form photos. The AI model downloads once, then runs on your device.",btn:"Remove background",min:1}
 };
-const SLUG={img2pdf:"image-to-pdf",merge:"merge-pdf",pdfcompress:"compress-pdf",pdf2img:"pdf-to-image",compress:"compress-image",resize:"resize-image",crop:"crop-image",exam:"exam-photo-signature",convert:"convert-image",enhance:"enhance",bgremove:"remove-background",namedate:"photo-name-date",joinps:"join-photo-signature",pdfpages:"split-pdf"};
+const SLUG={img2pdf:"image-to-pdf",merge:"merge-pdf",pdfcompress:"compress-pdf",pdf2img:"pdf-to-image",compress:"compress-image",resize:"resize-image",crop:"crop-image",exam:"exam-photo-signature",convert:"convert-image",enhance:"enhance",bgremove:"remove-background",namedate:"photo-name-date",joinps:"join-photo-signature",pdfpages:"split-pdf",signclean:"clean-signature",check:"photo-checker"};
 const FROM_SLUG=Object.fromEntries(Object.entries(SLUG).map(([k,v])=>[v,k]));
 
 /* Exam presets — checked October 2026 against published guidance. Users can edit every value. */
@@ -276,7 +278,7 @@ function renderFiles(){
     '<li class="file'+(f.bad?" bad":"")+(tool.editor?" clickable":"")+(tool.editor&&st.sel===f.id?" sel":"")+'" data-id="'+f.id+'"'+(tool.reorder?' draggable="true"':'')+'>'+
       '<div class="ord" title="'+(tool.reorder?esc(t("Drag to reorder")):"")+'">'+(tool.reorder?ICO.grip:"")+'<span>'+(i+1)+'</span></div>'+
       '<div class="thumb'+(f.kind==="pdf"?" pdf":"")+'">'+(f.thumb?'<img alt="" src="'+f.thumb+'">':'<span class="ph">'+(f.kind==="pdf"?"PDF":"IMG")+'</span>')+'</div>'+
-      '<div style="min-width:0"><div class="fname">'+esc(f.name)+(f.sample?'<span class="badge">'+esc(t("Example"))+'</span>':'')+'</div><div class="finfo"><span>'+fmt(f.size)+'</span><span>'+esc(f.info)+'</span></div></div>'+
+      '<div style="min-width:0"><div class="fname">'+esc(f.name)+(f.sample?'<span class="badge">'+esc(t("Example"))+'</span>':'')+(examRole(f)?'<span class="badge role">'+esc(t(examRole(f)==="photo"?"Photo":"Signature"))+'</span>':'')+'</div><div class="finfo"><span>'+fmt(f.size)+'</span><span>'+esc(f.info)+'</span></div></div>'+
       '<div class="row-act">'+
         (tool.reorder?'<button type="button" class="icon-btn" data-act="up" aria-label="'+esc(t("Move up"))+'"'+(i===0?" disabled":"")+'>'+ICO.up+'</button>'+
         '<button type="button" class="icon-btn" data-act="down" aria-label="'+esc(t("Move down"))+'"'+(i===n-1?" disabled":"")+'>'+ICO.down+'</button>':'')+
@@ -315,7 +317,7 @@ let runVisible=true;
 function syncMbar(){$("#mbar").hidden=!(st.files.length&&!st.results&&!runVisible);}
 if("IntersectionObserver" in window)new IntersectionObserver(es=>{runVisible=es[0].isIntersecting;syncMbar();}).observe($("#run"));
 $("#mrun").addEventListener("click",()=>{run();});
-const OUT_TOOLS={pdf:["pdfcompress","merge","pdfpages","pdf2img","enhance"],image:["compress","namedate","resize","crop","img2pdf","convert","exam"]};
+const OUT_TOOLS={pdf:["pdfcompress","merge","pdfpages","pdf2img","enhance"],image:["check","compress","namedate","resize","crop","img2pdf","convert","exam"]};
 /* after a result: send the file on (WhatsApp etc. via the phone's share sheet) or tell a friend about the tool */
 function shareFiles(){const r=st.results;if(!r||!navigator.canShare||r.items.length>10)return null;
   try{const files=r.items.map(it=>new File([it.blob],it.name,{type:it.blob.type||"application/octet-stream"}));return navigator.canShare({files})?files:null;}catch(_){return null;}}
@@ -329,6 +331,7 @@ function shareRow(){
 }
 function renderResults(){
   const r=st.results;const sec=$("#results");sec.hidden=!r;$("#chain").hidden=!r;syncStepper();if(!r)return;
+  if(r.report){renderReport(r);return;}
   const before=r.items.reduce((a,x)=>a+(x.before||0),0),after=r.items.reduce((a,x)=>a+x.blob.size,0);
   let line;
   if(r.compare&&before){
@@ -338,7 +341,7 @@ function renderResults(){
   }else line='<div class="sz">'+fmt(after)+'</div><div class="sub">'+esc(r.label)+'</div>';
   if(r.fit){const ok=r.items.every(it=>it.blob.size<=r.fit*1024);
     line+='<div class="fit '+(ok?"ok":"no")+'">'+esc(ok?"✓ "+t("Fits under {size}",{size:sizeLabel(r.fit)}):t("Over {size}",{size:sizeLabel(r.fit)}))+'</div>';}
-  const formTool=["exam","compress","crop","bgremove"].includes(st.tool);
+  const formTool=["exam","compress","crop","bgremove","signclean"].includes(st.tool);
   $("#summary").innerHTML='<div>'+line+'</div><div class="stamp" aria-hidden="true"><b>'+esc(t(formTool?"Form ready":"Ready"))+'</b><small>'+esc(filesN(r.items.length))+'</small></div>';
   r.items.forEach(it=>{if(!it.preview&&/^image\//.test(it.blob.type))it.preview=URL.createObjectURL(it.blob);});
   const one=r.items.length===1?r.items[0]:null;
@@ -401,7 +404,7 @@ function render(){
   $("#picker").accept=tool.accept==="any"?"image/*,.heic,.heif,application/pdf,.pdf":tool.accept==="pdf"?"application/pdf,.pdf":"image/*,.heic,.heif";
   $("#picker").multiple=true;
   if(st.tool==="enhance")syncEnhanceUI();
-  if(st.tool==="exam")syncPreset(false);
+  if(st.tool==="exam"||st.tool==="check")syncPreset(false);
   if(st.tool==="convert")syncConvertUI();
   if(st.tool==="pdfpages")syncPdfPages();
   document.querySelectorAll("[data-for]").forEach(el=>el.hidden=!el.dataset.for.split(" ").includes(st.tool));
@@ -428,8 +431,8 @@ function progDone(){$("#progress").hidden=true;$("#bar").style.width="0";}
 
 /* ---------- crop editor ---------- */
 const ed={canvas:null,key:"",drag:null};
-function currentRatio(){
-  if(st.tool==="exam"){const p=presetVals();return p.w>0&&p.h>0?p.w/p.h:null;}
+function currentRatio(f){
+  if(st.tool==="exam"){const p=examValsFor(f).p;return p.w>0&&p.h>0?p.w/p.h:null;}
   const r=RATIOS.find(x=>x[0]===$("#cr-ratio").value);return r?r[2]:null;
 }
 function fitRect(W,H,ratio){ // largest centred rect with ratio, 92% of the image
@@ -439,7 +442,7 @@ function fitRect(W,H,ratio){ // largest centred rect with ratio, 92% of the imag
 }
 function ensureCrop(f){
   if(!f.img)return;
-  const W=f.rot%180?f.h:f.w,H=f.rot%180?f.w:f.h;const ratio=currentRatio();
+  const W=f.rot%180?f.h:f.w,H=f.rot%180?f.w:f.h;const ratio=currentRatio(f);
   if(!f.crop||(ratio&&Math.abs((f.crop.w*W)/(f.crop.h*H)-ratio)>0.01))f.crop=fitRect(W,H,ratio);
 }
 function renderEditor(){
@@ -471,7 +474,7 @@ function drawBox(){
   box.addEventListener("pointermove",e=>{
     const d=ed.drag;if(!d)return;const f=fileById(st.sel);if(!f)return;
     const dx=(e.clientX-d.sx)/d.rw,dy=(e.clientY-d.sy)/d.rh;let {x,y,w,h}=d.c;
-    const ratio=currentRatio();const W=f.rot%180?f.h:f.w,H=f.rot%180?f.w:f.h;const nr=ratio?ratio*H/W:null; // ratio in normalised units
+    const ratio=currentRatio(f);const W=f.rot%180?f.h:f.w,H=f.rot%180?f.w:f.h;const nr=ratio?ratio*H/W:null; // ratio in normalised units
     const minN=0.04;
     if(d.mode==="move"){x=Math.min(1-w,Math.max(0,x+dx));y=Math.min(1-h,Math.max(0,y+dy));}
     else{
@@ -673,15 +676,22 @@ function presetVals(){
   return {w:Math.round(+$("#ex-w").value),h:Math.round(+$("#ex-h").value),min:Math.max(0,+$("#ex-min").value||0),max:Math.max(1,+$("#ex-max").value||1)};
 }
 async function runExam(files){
-  const p=presetVals();const pre=PRESETS.find(x=>x.id===$("#ex-preset").value);
-  if(!(p.w>0&&p.h>0))throw new Error(t("Enter a width and height greater than 0."));
-  if(p.min>p.max)throw new Error(t("The minimum KB can't be more than the maximum."));
+  const sel=presetVals();
+  if(!(sel.w>0&&sel.h>0))throw new Error(t("Enter a width and height greater than 0."));
+  if(sel.min>sel.max)throw new Error(t("The minimum KB can't be more than the maximum."));
+  const both=examBoth(),clean=$("#ex-clean").checked;
+  if(both&&files.filter(f=>f.kind==="image").length<2)throw new Error(t("Add your photo first, then your signature."));
   const items=[];
   for(let i=0;i<files.length;i++){const f=files[i];prog(i,files.length,t("Preparing {i} of {n}",{i:i+1,n:files.length})+" · "+f.name);await tick();
+    const {p,pre}=examValsFor(f);
     try{
-      const crop=await croppedCanvas(f);
+      let crop=await croppedCanvas(f);
       const c=document.createElement("canvas");c.width=p.w;c.height=p.h;const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,p.w,p.h);
-      x.imageSmoothingQuality="high";x.drawImage(crop,0,0,p.w,p.h);
+      x.imageSmoothingQuality="high";
+      if(clean&&isSignPreset(pre&&pre.id)){ // white paper, dark ink, trimmed, then centred in the box
+        crop=cleanSignature(crop,{ink:"auto",trim:true}).canvas;
+        const k=Math.min(p.w/crop.width,p.h/crop.height),dw=crop.width*k,dh=crop.height*k;x.drawImage(crop,(p.w-dw)/2,(p.h-dh)/2,dw,dh);
+      }else x.drawImage(crop,0,0,p.w,p.h);
       let {best,smallest}=await fitUnder(c,p.w,p.h,"image/jpeg",p.max*1024,false);
       let blob,note="";
       if(best)blob=best.blob;else{blob=smallest.blob;note=t("Couldn't get under {kb} KB at this size. Try a simpler photo or a higher limit.",{kb:p.max});}
@@ -693,7 +703,9 @@ async function runExam(files){
       items.push({name:tag+"-"+p.w+"x"+p.h+".jpg",blob,before:f.size,dims:p.w+" × "+p.h+" px",preview:URL.createObjectURL(blob),note});
     }catch(e){addErr(t("Skipped “{name}”: the image couldn't be read.",{name:f.name}));}}
   if(!items.length)throw new Error(t("No images could be prepared."));
-  return {items,compare:false,label:(pre&&pre.id!=="custom"?t(pre.name)+" · ":"")+p.w+" × "+p.h+" px · "+(p.min?p.min+"–":"≤ ")+p.max+" KB",zipName:"saralpdf-exam-files.zip"};
+  const pre=PRESETS.find(x=>x.id===$("#ex-preset").value);
+  const label=both?t(examPair().photo.name)+" + "+t(examPair().sign.name):(pre&&pre.id!=="custom"?t(pre.name)+" · ":"")+sel.w+" × "+sel.h+" px · "+(sel.min?sel.min+"–":"≤ ")+sel.max+" KB";
+  return {items,compare:false,label,zipName:"saralpdf-exam-files.zip"};
 }
 async function runConvert(files){
   const type=radio("cv-fmt"),q=+$("#cv-q").value/100;const items=[];
@@ -998,7 +1010,165 @@ async function runEnhance(files){
   const L={low:"Gentle",medium:"Medium",high:"Strong"}[lvl];
   return {items,compare:false,label:t(L)+" · "+filesN(items.length),zipName:"saralpdf-enhanced.zip"};
 }
-const RUN={img2pdf:runImg2Pdf,pdf2img:runPdf2Img,merge:runMerge,pdfcompress:runPdfCompress,compress:runCompress,resize:runResize,crop:runCrop,exam:runExam,convert:runConvert,enhance:runEnhance,bgremove:runBgRemove,namedate:runNameDate,joinps:runJoin,pdfpages:runPdfPages};
+/* ---------- signature clean-up: white paper, dark ink, no shadows, trimmed ---------- */
+const INK={black:[17,17,17],blue:[16,42,140]};
+function cleanSignature(src,o){
+  const w=src.width,h=src.height;const ctx=src.getContext("2d",{willReadFrequently:true});
+  const d=ctx.getImageData(0,0,w,h).data;
+  /* paper brightness at every point: a small copy with the ink removed (brightest pixel nearby), smoothed and scaled back up.
+     Dividing by it evens out shadows and uneven light. */
+  const sw=Math.max(8,Math.round(w/24)),sh=Math.max(8,Math.round(h/24));
+  const sm=document.createElement("canvas");sm.width=sw;sm.height=sh;const sx=sm.getContext("2d",{willReadFrequently:true});
+  sx.imageSmoothingQuality="high";sx.drawImage(src,0,0,sw,sh);
+  const s=sx.getImageData(0,0,sw,sh);let L=new Float32Array(sw*sh);
+  for(let i=0;i<sw*sh;i++)L[i]=.299*s.data[i*4]+.587*s.data[i*4+1]+.114*s.data[i*4+2];
+  for(let pass=0;pass<2;pass++){const n=new Float32Array(L.length);
+    for(let y=0;y<sh;y++)for(let x=0;x<sw;x++){let m=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const yy=y+dy,xx=x+dx;if(yy>=0&&yy<sh&&xx>=0&&xx<sw)m=Math.max(m,L[yy*sw+xx]);}n[y*sw+x]=m;}L=n;}
+  for(let i=0;i<sw*sh;i++){s.data[i*4]=s.data[i*4+1]=s.data[i*4+2]=Math.max(40,L[i]);s.data[i*4+3]=255;}
+  sx.putImageData(s,0,0);
+  const bg=document.createElement("canvas");bg.width=w;bg.height=h;const bx=bg.getContext("2d",{willReadFrequently:true});
+  bx.filter="blur(2px)";bx.imageSmoothingQuality="high";bx.drawImage(sm,0,0,w,h);const B=bx.getImageData(0,0,w,h).data;
+  bg.width=bg.height=sm.width=sm.height=0;
+  /* ink strength 0..1 from how much darker than the paper each pixel is */
+  const A=new Float32Array(w*h);let sr=0,sg=0,sb=0,sn=0;
+  for(let i=0,p=0;i<w*h;i++,p+=4){
+    const l=.299*d[p]+.587*d[p+1]+.114*d[p+2];const dark=1-Math.min(1,l/B[p]);
+    const a=dark<=.14?0:dark>=.38?1:(dark-.14)/.24;A[i]=a;
+    if(a>.9){sr+=d[p];sg+=d[p+1];sb+=d[p+2];sn++;}
+  }
+  let ink=INK[o.ink];
+  if(!ink){ /* keep the pen's own colour, made deeper: blue stays blue, black stays black */
+    const r=sn?sr/sn:20,g=sn?sg/sn:20,b=sn?sb/sn:20;ink=b>r+18&&b>g+10?INK.blue:INK.black;}
+  /* trim: rows and columns with enough ink, so specks of dust don't count */
+  let x0=0,y0=0,x1=w-1,y1=h-1;
+  if(o.trim){
+    const rows=new Uint32Array(h),cols=new Uint32Array(w);
+    for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(A[y*w+x]>.5){rows[y]++;cols[x]++;}
+    const minR=Math.max(2,Math.round(w*.004)),minC=Math.max(2,Math.round(h*.004));
+    const first=(arr,min)=>{for(let i=0;i<arr.length;i++)if(arr[i]>=min)return i;return -1;};
+    const last=(arr,min)=>{for(let i=arr.length-1;i>=0;i--)if(arr[i]>=min)return i;return -1;};
+    const a=first(rows,minR),b=last(rows,minR),c=first(cols,minC),e=last(cols,minC);
+    if(a>=0&&c>=0&&b>a&&e>c){const pad=Math.round(Math.max(b-a,e-c)*.06)+4;
+      y0=Math.max(0,a-pad);y1=Math.min(h-1,b+pad);x0=Math.max(0,c-pad);x1=Math.min(w-1,e+pad);}
+  }
+  const ow=x1-x0+1,oh=y1-y0+1;const out=document.createElement("canvas");out.width=ow;out.height=oh;
+  const ox=out.getContext("2d");const od=ox.createImageData(ow,oh);
+  for(let y=0;y<oh;y++)for(let x=0;x<ow;x++){const a=A[(y+y0)*w+x+x0],q=(y*ow+x)*4;
+    if(o.transparent){od.data[q]=ink[0];od.data[q+1]=ink[1];od.data[q+2]=ink[2];od.data[q+3]=Math.round(a*255);}
+    else{od.data[q]=Math.round(255-(255-ink[0])*a);od.data[q+1]=Math.round(255-(255-ink[1])*a);od.data[q+2]=Math.round(255-(255-ink[2])*a);od.data[q+3]=255;}}
+  ox.putImageData(od,0,0);return {canvas:out,found:sn>0};
+}
+async function runSignClean(files){
+  const o={ink:radio("sc-ink"),transparent:radio("sc-bg")==="png",trim:$("#sc-trim").checked};const kb=Math.max(0,+$("#sc-kb").value||0);
+  const items=[];
+  for(let i=0;i<files.length;i++){const f=files[i];prog(i,files.length,t("Cleaning {i} of {n}",{i:i+1,n:files.length})+" · "+f.name);await tick();
+    try{
+      const img=await imgFromFile(f.file);const src=orientedCanvas(img,0,false,2000);
+      const {canvas,found}=cleanSignature(src,o);src.width=src.height=0;
+      let blob,note=found?"":t("No clear ink found. Take the photo closer, on white paper, in good light.");
+      if(o.transparent)blob=await toBlob(canvas,"image/png");
+      else{const r=await encodeUnder(canvas,kb);blob=r.blob;note=note||r.note;}
+      items.push({name:base(f.name)+"-clean."+(o.transparent?"png":"jpg"),blob,before:f.size,dims:canvas.width+" × "+canvas.height+" px",note,orig:f.file});
+    }catch(e){addErr(t("Skipped “{name}”: the image couldn't be read.",{name:f.name}));}}
+  if(!items.length)throw new Error(t("No images could be cleaned."));
+  return {items,compare:false,label:t(o.transparent?"clean signature, transparent PNG":"clean signature, white JPG"),fit:o.transparent?0:kb,zipName:"saralpdf-signatures.zip"};
+}
+
+/* ---------- photo checker: will the form accept it? ---------- */
+const isSignPreset=id=>/_sign$/.test(id||"");
+function lumStats(c,x0,y0,x1,y1){
+  const x=c.getContext("2d",{willReadFrequently:true});const w=Math.max(1,x1-x0),h=Math.max(1,y1-y0);const d=x.getImageData(x0,y0,w,h).data;
+  let sum=0,sat=0,n=0;const hist=new Uint32Array(256);
+  for(let p=0;p<d.length;p+=4){const r=d[p],g=d[p+1],b=d[p+2],l=Math.round(.299*r+.587*g+.114*b);sum+=l;hist[l]++;n++;
+    const mx=Math.max(r,g,b),mn=Math.min(r,g,b);sat+=mx?(mx-mn)/mx:0;}
+  const pct=q=>{let k=0,t=n*q;for(let i=0;i<256;i++){k+=hist[i];if(k>=t)return i;}return 255;};
+  return {mean:sum/n,sat:sat/n,p02:pct(.02),p90:pct(.9)};
+}
+function sharpness(c){ // variance of the Laplacian on a 400 px wide grey copy
+  const W=400,H=Math.max(1,Math.round(c.height*W/c.width));const s=document.createElement("canvas");s.width=W;s.height=H;
+  const x=s.getContext("2d",{willReadFrequently:true});x.drawImage(c,0,0,W,H);const d=x.getImageData(0,0,W,H).data;
+  const g=new Float32Array(W*H);for(let i=0;i<W*H;i++)g[i]=.299*d[i*4]+.587*d[i*4+1]+.114*d[i*4+2];
+  let sum=0,sq=0,n=0;for(let y=1;y<H-1;y++)for(let xx=1;xx<W-1;xx++){const i=y*W+xx;const v=4*g[i]-g[i-1]-g[i+1]-g[i-W]-g[i+W];sum+=v;sq+=v*v;n++;}
+  s.width=s.height=0;const m=sum/n;return sq/n-m*m;
+}
+async function checkOne(f,p,pre){
+  const out=[];const sign=isSignPreset(pre&&pre.id);const ok=(s,txt)=>out.push({s,txt});
+  const jpg=f.file.type==="image/jpeg"||/\.jpe?g$/i.test(f.name);
+  ok(jpg?"ok":"bad",jpg?t("JPG file"):t("Not a JPG ({type}). Most forms accept only JPG.",{type:(f.name.split(".").pop()||"?").toUpperCase()}));
+  const kb=f.size/1024,kbs=Math.round(kb*10)/10;
+  if(kb>p.max)ok("bad",t("{kb} KB is over the {max} KB limit.",{kb:kbs,max:p.max}));
+  else if(p.min&&kb<p.min)ok("bad",t("{kb} KB is under the {min} KB minimum.",{kb:kbs,min:p.min}));
+  else ok("ok",t("{kb} KB is inside {range} KB.",{kb:kbs,range:(p.min?p.min+"–":"≤ ")+p.max}));
+  const img=f.img||await imgFromFile(f.file);const iw=img.naturalWidth,ih=img.naturalHeight;
+  if(iw===p.w&&ih===p.h)ok("ok",t("{w} × {h} px, as the form asks.",{w:iw,h:ih}));
+  else if(Math.abs(iw/ih-p.w/p.h)<.03)ok("warn",t("{w} × {h} px. The form asks {W} × {H} px: same shape, so resizing fixes it.",{w:iw,h:ih,W:p.w,H:p.h}));
+  else ok("bad",t("{w} × {h} px is the wrong shape. The form asks {W} × {H} px, so it needs cropping.",{w:iw,h:ih,W:p.w,H:p.h}));
+  const c=orientedCanvas(img,0,false,800);const W=c.width,H=c.height;
+  if(sign){
+    const all=lumStats(c,0,0,W,H);
+    if(all.p90>=205)ok("ok",t("White paper"));else ok("warn",t("The paper looks grey or shadowed. Clean Signature makes it white."));
+    if(all.p02<=95)ok("ok",t("Dark, clear ink"));else ok("warn",t("The ink looks faint. Sign with a dark pen and press firmly."));
+  }else{
+    const b=Math.max(2,Math.round(Math.min(W,H)*.06));
+    const parts=[lumStats(c,0,0,W,b),lumStats(c,0,0,b,Math.round(H*.6)),lumStats(c,W-b,0,W,Math.round(H*.6))];
+    const mean=parts.reduce((a,x)=>a+x.mean,0)/3,sat=parts.reduce((a,x)=>a+x.sat,0)/3;
+    if(mean>=190&&sat<.2)ok("ok",t("Light, plain background"));
+    else if(mean>=150&&sat<.3)ok("warn",t("The background is a bit dark or coloured. Most forms want white or light."));
+    else ok("bad",t("The background isn't light. Remove Background can make it white."));
+    const mid=lumStats(c,Math.round(W*.3),Math.round(H*.2),Math.round(W*.7),Math.round(H*.7)).mean;
+    if(mid<70)ok("bad",t("The photo is too dark. Take it again facing a window or a light."));
+    else if(mid<95)ok("warn",t("The photo is a little dark."));
+    else if(mid>235)ok("warn",t("The photo looks washed out (too bright)."));
+    else ok("ok",t("Good brightness"));
+    const sh=sharpness(c);
+    if(sh<12)ok("warn",t("The photo may be blurry. Hold the phone steady and tap to focus."));else ok("ok",t("Looks sharp"));
+  }
+  c.width=c.height=0;
+  return out;
+}
+async function runCheck(files){
+  const p=presetVals();const pre=PRESETS.find(x=>x.id===$("#ex-preset").value);
+  if(!(p.w>0&&p.h>0))throw new Error(t("Enter a width and height greater than 0."));
+  const report=[];
+  for(let i=0;i<files.length;i++){const f=files[i];prog(i,files.length,t("Checking {i} of {n}",{i:i+1,n:files.length})+" · "+f.name);await tick();
+    try{report.push({name:f.name,thumb:f.thumb,checks:await checkOne(f,p,pre)});}
+    catch(e){addErr(t("Skipped “{name}”: the image couldn't be read.",{name:f.name}));}}
+  if(!report.length)throw new Error(t("No images could be checked."));
+  return {items:[],report,label:(pre&&pre.id!=="custom"?t(pre.name)+" · ":"")+p.w+" × "+p.h+" px · "+(p.min?p.min+"–":"≤ ")+p.max+" KB"};
+}
+function renderReport(r){
+  const bad=r.report.some(x=>x.checks.some(c=>c.s==="bad")),warn=r.report.some(x=>x.checks.some(c=>c.s==="warn"));
+  const verdict=bad?t("Needs fixing"):warn?t("Probably fine, check the notes"):t("Looks ready to upload");
+  $("#summary").innerHTML='<div><div class="sz">'+esc(verdict)+'</div><div class="sub">'+esc(r.label)+'</div></div><div class="stamp'+(bad?" no":"")+'" aria-hidden="true"><b>'+esc(bad?"✗":"✓")+'</b><small>'+esc(filesN(r.report.length))+'</small></div>';
+  const ico={ok:"✓",warn:"!",bad:"✗"};
+  $("#res-list").innerHTML=r.report.map(x=>'<li class="chk-li"><div class="chk-head">'+(x.thumb?'<div class="pv"><img alt="" src="'+x.thumb+'"></div>':'')+'<div class="rn">'+esc(x.name)+'</div></div><ul class="chk">'+
+    x.checks.map(c=>'<li class="'+c.s+'"><span class="ci" aria-hidden="true">'+ico[c.s]+'</span><span>'+esc(c.txt)+'</span></li>').join("")+'</ul></li>').join("")+
+    '<li class="chk-note"><p class="help">'+esc(t("We can't check your face or the photo's date. Make sure your face is clear, centred and recent."))+'</p></li>';
+  $("#res-foot").innerHTML=(bad||warn?'<button type="button" class="btn primary big wide" id="fix-exam">'+esc(t("Fix it for me"))+'</button>':'')+
+    '<button type="button" class="btn quiet" id="again">'+esc(t("Check another photo"))+'</button>'+
+    (r.rated?'<p class="rate done" role="status">'+esc(t(r.rated==="yes"?"Thanks! Glad it worked.":"Sorry about that."))+'</p>'
+      :'<div class="rate"><span>'+esc(t("Was this useful?"))+'</span><button type="button" class="chip" data-rate="yes">'+esc(t("Yes"))+'</button><button type="button" class="chip" data-rate="no">'+esc(t("No"))+'</button></div>');
+  $("#chain").hidden=true;syncMbar();
+}
+/* fix what the checker found: the same files go to the exam tool with the same exam chosen */
+function fixInExam(){if(st.busy)return;st.results=null;st.files.forEach(f=>f.crop=null);selectTool("exam","click");$("#work").scrollIntoView({behavior:"smooth",block:"start"});}
+
+/* ---------- exam: photo and signature together ---------- */
+function examPair(){ // the photo and signature presets of the chosen exam, when it has both
+  const cur=PRESETS.find(x=>x.id===$("#ex-preset").value);if(!cur)return null;
+  const g=PRESETS.filter(x=>x.group===cur.group);const ph=g.find(x=>/_photo$/.test(x.id)),sg=g.find(x=>isSignPreset(x.id));
+  return ph&&sg?{photo:ph,sign:sg}:null;
+}
+const examBoth=()=>st.tool==="exam"&&$("#ex-both").checked&&!!examPair();
+function examRole(f){ // "photo" or "sign" for the first two images in together mode
+  if(!examBoth())return null;const i=st.files.filter(x=>x.kind==="image").indexOf(f);return i===0?"photo":i===1?"sign":null;
+}
+function examValsFor(f){ // size and KB for this file: the edited fields for the chosen preset, the preset's own values for its partner
+  const role=examRole(f);if(!role)return {p:presetVals(),pre:PRESETS.find(x=>x.id===$("#ex-preset").value)};
+  const pre=examPair()[role];
+  return {p:pre.id===$("#ex-preset").value?presetVals():{w:pre.w,h:pre.h,min:pre.min,max:pre.max},pre};
+}
+const RUN={img2pdf:runImg2Pdf,pdf2img:runPdf2Img,merge:runMerge,pdfcompress:runPdfCompress,compress:runCompress,resize:runResize,crop:runCrop,exam:runExam,convert:runConvert,enhance:runEnhance,bgremove:runBgRemove,namedate:runNameDate,joinps:runJoin,pdfpages:runPdfPages,signclean:runSignClean,check:runCheck};
 
 /* anonymous usage counts (GoatCounter: no cookies, no personal data, never file names or contents) */
 function countEvent(path,title){try{if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path,title:title||path,event:true});}catch(_){}}
@@ -1006,7 +1176,7 @@ async function run(){
   if(st.busy)return;const files=st.files.filter(f=>!f.bad);if(files.length<TOOLS[st.tool].min)return;
   st.busy=true;errs=[];showErrors();st.results=null;renderResults();updateRun();
   try{const l=TOOL_LIBS[st.tool];if(l&&(st.tool!=="enhance"||files.some(f=>f.kind==="pdf"))){if(!l.every(n=>libP[n]))prog(0,1,t("Loading PDF tools…"));await need(...l);}
-    st.results=await RUN[st.tool](files);countEvent("tool/"+st.tool+"/done",TOOLS[st.tool].name);toast(st.results.items.length>1?t("Done. Your files are ready to download."):t("Done. Your file is ready to download."));}
+    st.results=await RUN[st.tool](files);countEvent("tool/"+st.tool+"/done",TOOLS[st.tool].name);toast(st.results.report?t("Check finished."):st.results.items.length>1?t("Done. Your files are ready to download."):t("Done. Your file is ready to download."));}
   catch(e){addErr(e.message||t("Something went wrong while processing."));}
   finally{st.busy=false;progDone();updateRun();renderResults();
     if(st.results)$("#results").scrollIntoView({behavior:"smooth",block:"nearest"});}
@@ -1043,6 +1213,7 @@ function syncRsHelp(){$("#rs-help").textContent=t($("#rs-lock").checked?"With as
 function syncConvertUI(){$("#cv-q-field").hidden=radio("cv-fmt")==="image/png";}
 document.querySelectorAll('input[name="cv-fmt"]').forEach(r=>r.addEventListener("change",syncConvertUI));
 $("#cv-q").addEventListener("input",()=>$("#cv-q-out").value=$("#cv-q").value);
+document.querySelectorAll('input[name="sc-bg"]').forEach(r=>r.addEventListener("change",()=>{$("#sc-kb-field").hidden=radio("sc-bg")==="png";}));
 // exam presets
 function buildPresetSelect(){
   const sel=$("#ex-preset");const cur=sel.value||"ibps_photo";const groups=[...new Set(PRESETS.map(p=>p.group))];
@@ -1055,7 +1226,12 @@ function syncPreset(apply){
   const v=presetVals();
   $("#ex-summary").textContent=v.w+" × "+v.h+" px · "+(v.min?v.min+"–"+v.max:"≤ "+v.max)+" KB · JPG";
   $("#ex-note").textContent=t(p.note);
+  const pair=examPair();$("#ex-both-field").hidden=!pair||st.tool!=="exam";
+  $("#ex-clean-field").hidden=st.tool!=="exam"||!(isSignPreset(p.id)||(pair&&$("#ex-both").checked));
+  $("#ex-both-help").hidden=!examBoth();
+  if(pair)$("#ex-both-help").textContent=t("Add your photo first, then your signature. You get both: {photo} and {sign}.",{photo:t(pair.photo.name),sign:t(pair.sign.name)});
 }
+$("#ex-both").addEventListener("change",()=>{st.files.forEach(f=>f.crop=null);st.results=null;syncPreset(false);renderFiles();renderResults();renderEditor();});
 $("#ex-preset").addEventListener("change",()=>{syncPreset(true);st.files.forEach(f=>f.crop=null);renderEditor();});
 ["#ex-w","#ex-h","#ex-min","#ex-max"].forEach(s=>$(s).addEventListener("input",()=>{syncPreset(false);if(s==="#ex-w"||s==="#ex-h"){st.files.forEach(f=>f.crop=null);renderEditor();}}));
 
@@ -1125,6 +1301,7 @@ $("#run").addEventListener("click",run);
 $("#results").addEventListener("click",e=>{
   const s=e.target.closest("[data-save]");if(s){const it=st.results.items[+s.dataset.save];save(it.blob,it.name);return;}
   if(e.target.closest("#zip-btn")){saveZip();return;}
+  if(e.target.closest("#fix-exam")){fixInExam();return;}
   if(e.target.closest("#share-file")){const files=shareFiles();if(files)navigator.share({files}).then(()=>countEvent("share/"+st.tool+"/file",TOOLS[st.tool].name+": shared file")).catch(()=>{});return;}
   if(e.target.closest("#share-wa"))countEvent("share/"+st.tool+"/whatsapp",TOOLS[st.tool].name+": told a friend");
   if(e.target.closest("#again"))startOver();
@@ -1218,6 +1395,13 @@ async function makeSample(kind){
     x.fillStyle="#e4e6ee";for(let i=0;i<14;i++)x.fillRect(90,880+i*46,(i%3===2?700:1060),14);
     x.strokeStyle="#b3261e";x.lineWidth=6;x.beginPath();x.arc(980,1500,110,0,Math.PI*2);x.stroke();x.fillStyle="#b3261e";x.font="bold 34px Arial";x.textAlign="center";x.fillText("PAID",980,1512);x.textAlign="left";
     const sh=x.createRadialGradient(300,300,200,700,1100,1500);sh.addColorStop(0,"rgba(90,80,60,0.08)");sh.addColorStop(1,"rgba(60,50,40,0.42)");x.fillStyle=sh;x.fillRect(0,0,c.width,c.height);
+  }else if(kind==="sign"){ // a signature photographed on paper, with a shadow across it
+    c.width=1400;c.height=800;x.fillStyle="#e9e4d8";x.fillRect(0,0,1400,800);
+    x.strokeStyle="#22306e";x.lineWidth=9;x.lineCap="round";x.lineJoin="round";x.beginPath();
+    x.moveTo(330,470);x.bezierCurveTo(360,250,470,250,430,470);x.bezierCurveTo(410,560,520,380,560,430);x.bezierCurveTo(590,470,620,360,660,420);
+    x.bezierCurveTo(700,480,720,300,770,330);x.bezierCurveTo(820,360,760,500,840,440);x.bezierCurveTo(900,390,930,450,990,410);x.bezierCurveTo(1040,380,1060,430,1090,400);x.stroke();
+    x.lineWidth=7;x.beginPath();x.moveTo(360,540);x.bezierCurveTo(600,510,850,520,1080,490);x.stroke();
+    const sh=x.createLinearGradient(0,0,1400,800);sh.addColorStop(0,"rgba(0,0,0,0)");sh.addColorStop(.6,"rgba(40,30,20,0.1)");sh.addColorStop(1,"rgba(40,30,20,0.45)");x.fillStyle=sh;x.fillRect(0,0,1400,800);
   }else if(kind==="portrait"){
     c.width=900;c.height=1200;x.fillStyle="#c9d3df";x.fillRect(0,0,900,1200);
     x.fillStyle="#b9c4d2";x.fillRect(0,0,900,420);
@@ -1235,13 +1419,13 @@ async function makeSample(kind){
     for(let i=0;i<4000;i++){x.fillStyle="rgba(255,255,255,"+(Math.random()*.05)+")";x.fillRect(Math.random()*1600,Math.random()*1000,2,2);}
   }
   const blob=await toBlob(c,"image/jpeg",0.95);
-  return new File([blob],{doc:"fee-receipt-scan.jpg",photo:"hills-photo.jpg",portrait:"portrait-photo.jpg"}[kind],{type:"image/jpeg"});
+  return new File([blob],{doc:"fee-receipt-scan.jpg",photo:"hills-photo.jpg",portrait:"portrait-photo.jpg",sign:"signature-photo.jpg"}[kind],{type:"image/jpeg"});
 }
 let sampling=false;
 async function loadSamples(){
   if(sampling)return;sampling=true;
   try{
-    const kinds=["exam","crop","bgremove"].includes(st.tool)?["portrait"]:["doc","photo"];
+    const kinds=st.tool==="exam"&&examBoth()?["portrait","sign"]:st.tool==="signclean"?["sign"]:["exam","crop","bgremove","check"].includes(st.tool)?["portrait"]:["doc","photo"];
     const fs=await Promise.all(kinds.map(makeSample));
     if(st.files.length||!accepts(TOOLS[st.tool],"image"))return;
     fs.forEach(f=>{const it={id:++uid,file:f,name:f.name,size:f.size,kind:"image",thumb:null,info:t("Reading…"),sample:true,rot:0,flip:false,crop:null};st.files.push(it);makeThumb(it);});
