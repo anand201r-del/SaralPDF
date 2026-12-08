@@ -378,3 +378,7 @@ footer{color:var(--muted);font-size:13.5px;display:flex;flex-wrap:wrap;justify-c
 .foot-links a.tfj-link:hover{background:#0b3266}
 .tfj-link .tfj-logo{height:20px;width:auto}
 .tfj-link .tfj-name{font-size:13.5px}
+.foot-tools{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;padding-bottom:12px;margin-bottom:4px;border-bottom:1px solid var(--line)}
+.foot-tools .ft-h{font-weight:700;color:var(--ink)}
+.foot-tools a{color:var(--muted);text-decoration:none}
+.foot-tools a:hover{text-decoration:underline}
