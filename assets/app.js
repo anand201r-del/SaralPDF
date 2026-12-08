@@ -1247,7 +1247,7 @@ I.onChange(refreshLanguage);
 
 /* ---------- start ---------- */
 buildPresetSelect();
-{const pre=new URLSearchParams(location.search).get("preset")||(location.hash.match(/^#preset=(\w+)$/)||[])[1];if(pre&&PRESETS.some(p=>p.id===pre))$("#ex-preset").value=pre;}
+{const pre=new URLSearchParams(location.search).get("preset")||(location.hash.match(/^#preset=(\w+)$/)||[])[1]||page.preset;if(pre&&PRESETS.some(p=>p.id===pre))$("#ex-preset").value=pre;}
 syncPreset(true);syncPcHelp();syncRsHelp();
 const start=toolFromLocation()||page.tool||"img2pdf";
 st.tool=start;
