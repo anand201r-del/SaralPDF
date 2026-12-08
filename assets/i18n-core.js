@@ -1,15 +1,26 @@
-/* SaralPDF language switch: English ⇄ Hindi. English text is the key; HI holds the Hindi. */
+/* SaralPDF language switch: English ⇄ Hindi. English text is the key; hi.js holds the Hindi.
+   hi.js loads only for people who use Hindi: before the page's other scripts when Hindi is already chosen
+   (so the page never flashes English), or on demand when someone taps the Hindi button. */
 (function(){
 "use strict";
-const HI=window.SARAL_HI||{};
+const HI_SRC=((document.currentScript&&document.currentScript.src)||"/assets/i18n-core.js").replace("i18n-core.js","hi.js");
+const dict=()=>window.SARAL_HI||{};
+let hiP=null;
+function loadHi(){
+  if(window.SARAL_HI)return Promise.resolve();
+  if(!hiP)hiP=new Promise((res,rej)=>{const el=document.createElement("script");el.src=HI_SRC;el.onload=res;el.onerror=()=>{hiP=null;rej(new Error("hi"));};document.head.appendChild(el);});
+  return hiP;
+}
 const KEY="saral-lang";
 let lang="en";
 try{const s=localStorage.getItem(KEY);if(s==="hi"||s==="en")lang=s;else if((navigator.language||"").toLowerCase().startsWith("hi"))lang="hi";}catch(_){}
 /* ?lang=hi (links from the Hindi guides) opens the page in that language and remembers it */
 try{const q=new URLSearchParams(location.search).get("lang");if(q==="hi"||q==="en"){lang=q;localStorage.setItem(KEY,q);}}catch(_){}
+/* Hindi already chosen: load the dictionary now, ahead of ui.js and app.js, which follow this script */
+if(lang==="hi"&&!window.SARAL_HI&&document.readyState==="loading")document.write('<script src="'+HI_SRC+'"><\/script>');
 const listeners=[];
 function t(s,vars){
-  let out=(lang==="hi"&&HI[s])?HI[s]:s;
+  const HI=dict();let out=(lang==="hi"&&HI[s])?HI[s]:s;
   if(vars)out=out.replace(/\{(\w+)\}/g,(m,k)=>k in vars?vars[k]:m);
   return out;
 }
@@ -20,7 +31,7 @@ function walk(root){
   const tw=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode(n){
     const p=n.parentElement;if(!p||p.closest(SKIP))return NodeFilter.FILTER_REJECT;
     return n.nodeValue.trim()?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT;}});
-  const nodes=[];while(tw.nextNode())nodes.push(tw.currentNode);
+  const nodes=[];while(tw.nextNode())nodes.push(tw.currentNode);const HI=dict();
   for(const n of nodes){
     const en=orig.has(n)?orig.get(n):n.nodeValue;const k=en.trim();
     if(lang==="hi"&&HI[k]){orig.set(n,en);n.nodeValue=en.replace(k,HI[k]);}
@@ -41,10 +52,12 @@ function apply(){
   if(b){b.querySelector("span").textContent=lang==="hi"?"English":"हिंदी";b.setAttribute("aria-label",lang==="hi"?"Switch to English":"हिंदी में देखें");b.lang=lang==="hi"?"en":"hi";}
 }
 function set(l){
-  lang=l;try{localStorage.setItem(KEY,l);}catch(_){}
-  apply();listeners.forEach(fn=>{try{fn(l);}catch(e){console.error(e);}});
+  const done=()=>{lang=l;try{localStorage.setItem(KEY,l);}catch(_){}
+    apply();listeners.forEach(fn=>{try{fn(l);}catch(e){console.error(e);}});};
+  if(l==="hi"&&!window.SARAL_HI)loadHi().then(done).catch(()=>{});else done();
 }
 window.SaralI18n={t,get lang(){return lang;},set,onChange(fn){listeners.push(fn);},apply};
 document.addEventListener("click",e=>{if(e.target.closest("#lang-btn"))set(lang==="hi"?"en":"hi");});
-if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",apply);else apply();
+const start=()=>{if(lang==="hi"&&!window.SARAL_HI)loadHi().then(()=>{apply();listeners.forEach(fn=>{try{fn(lang);}catch(e){}});}).catch(()=>{});else apply();};
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);else start();
 })();
