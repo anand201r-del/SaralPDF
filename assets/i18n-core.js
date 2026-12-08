@@ -5,6 +5,8 @@ const HI=window.SARAL_HI||{};
 const KEY="saral-lang";
 let lang="en";
 try{const s=localStorage.getItem(KEY);if(s==="hi"||s==="en")lang=s;else if((navigator.language||"").toLowerCase().startsWith("hi"))lang="hi";}catch(_){}
+/* ?lang=hi (links from the Hindi guides) opens the page in that language and remembers it */
+try{const q=new URLSearchParams(location.search).get("lang");if(q==="hi"||q==="en"){lang=q;localStorage.setItem(KEY,q);}}catch(_){}
 const listeners=[];
 function t(s,vars){
   let out=(lang==="hi"&&HI[s])?HI[s]:s;

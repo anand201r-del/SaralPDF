@@ -130,3 +130,6 @@ footer{color:var(--muted);font-size:13.5px;display:flex;flex-wrap:wrap;justify-c
 .foot-tools .ft-h{font-weight:700;color:var(--ink)}
 .foot-tools a{color:var(--muted);text-decoration:none}
 .foot-tools a:hover{text-decoration:underline}
+.lang-switch{margin:-4px 0 12px}
+.lang-switch a{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600;text-decoration:none;color:var(--accent);border:1px solid var(--line);border-radius:999px;padding:4px 12px;background:var(--surface)}
+.lang-switch a:hover{border-color:var(--accent)}
