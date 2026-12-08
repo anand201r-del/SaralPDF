@@ -151,3 +151,7 @@ body{padding-top:0;padding-bottom:0}
   .how-steps li::after{display:none}
 }
 @media (max-width:620px){.sh-more{order:-1;border-right:1px solid var(--nv-line)}}
+
+/* ---------- Did it work? ---------- */
+.rate{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;margin-top:4px;font-size:14px;color:var(--muted)}
+.rate.done{margin:4px 0 0;text-align:center;display:block}
