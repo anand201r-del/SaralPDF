@@ -384,10 +384,10 @@ footer{color:var(--muted);font-size:13.5px;display:flex;flex-wrap:wrap;justify-c
 .foot-tools a:hover{text-decoration:underline}
 
 /* ---------- v5: colour by tool group, friendlier home and tool pages ---------- */
-:root{--c-exam:#6d3fd6;--c-exam-soft:#efe8fd;--c-pdf:#c8372d;--c-pdf-soft:#fdecea;--c-img:#0b7f6c;--c-img-soft:#e0f4ef;--marker:rgba(255,196,0,.42);
+:root{--c-exam:#6d3fd6;--c-exam-soft:#efe8fd;--c-pdf:#2f5bea;--c-pdf-soft:#e7edff;--c-img:#0b7f6c;--c-img-soft:#e0f4ef;--marker:rgba(255,196,0,.42);
   --glow-1:rgba(109,63,214,.13);--glow-2:rgba(36,69,196,.14)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--c-exam:#b9a0ff;--c-exam-soft:#2a2145;--c-pdf:#ff8f80;--c-pdf-soft:#3a1d1d;--c-img:#5fd4bd;--c-img-soft:#12302b;--marker:rgba(255,196,0,.22);--glow-1:rgba(150,110,255,.16);--glow-2:rgba(110,140,255,.14)}}
-:root[data-theme="dark"]{--c-exam:#b9a0ff;--c-exam-soft:#2a2145;--c-pdf:#ff8f80;--c-pdf-soft:#3a1d1d;--c-img:#5fd4bd;--c-img-soft:#12302b;--marker:rgba(255,196,0,.22);--glow-1:rgba(150,110,255,.16);--glow-2:rgba(110,140,255,.14)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--c-exam:#b9a0ff;--c-exam-soft:#2a2145;--c-pdf:#8ea8ff;--c-pdf-soft:#1f2a52;--c-img:#5fd4bd;--c-img-soft:#12302b;--marker:rgba(255,196,0,.22);--glow-1:rgba(150,110,255,.16);--glow-2:rgba(110,140,255,.14)}}
+:root[data-theme="dark"]{--c-exam:#b9a0ff;--c-exam-soft:#2a2145;--c-pdf:#8ea8ff;--c-pdf-soft:#1f2a52;--c-img:#5fd4bd;--c-img-soft:#12302b;--marker:rgba(255,196,0,.22);--glow-1:rgba(150,110,255,.16);--glow-2:rgba(110,140,255,.14)}
 [data-tool="exam"],[data-tool="compress"],[data-tool="crop"],[data-tool="bgremove"]{--c:var(--c-exam);--cs:var(--c-exam-soft)}
 [data-tool="img2pdf"],[data-tool="merge"],[data-tool="pdfcompress"],[data-tool="pdf2img"]{--c:var(--c-pdf);--cs:var(--c-pdf-soft)}
 [data-tool="resize"],[data-tool="convert"],[data-tool="enhance"]{--c:var(--c-img);--cs:var(--c-img-soft)}
