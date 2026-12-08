@@ -19,9 +19,12 @@ const TOOLS={
   exam:{h1:"Exam photo and signature resizer",name:"Exam Photo & Signature",hint:"SSC · IBPS · NEET",accept:"image",editor:true,isNew:true,lede:"Make your photo or signature match an exam form in one step: <strong>exact size in pixels and the right KB range</strong>.",btn:"Make exam file",min:1},
   convert:{h1:"Convert images: HEIC, JPG, PNG, WebP",name:"Convert Image",hint:"HEIC · JPG · PNG",accept:"image",isNew:true,lede:"Change image format: <strong>iPhone HEIC to JPG</strong>, PNG to JPG, JPG to PNG, or to WebP.",btn:"Convert images",min:1},
   enhance:{h1:"Enhance photos and scanned documents",name:"Enhance Quality",hint:"IMG · PDF",accept:"any",lede:"Make photos <strong>brighter and sharper</strong>, and turn grey, shadowy phone scans into <strong>clean white pages with dark text</strong>. Works on images and every page of a PDF.",btn:"Enhance",min:1},
+  namedate:{h1:"Add name and date on photo",name:"Name & Date on Photo",hint:"NAME · DATE",accept:"image",isNew:true,lede:"Add your <strong>name and the date</strong> below or on your photo, as many exam forms ask, and keep it under the KB limit.",btn:"Add name and date",min:1},
+  joinps:{h1:"Join photo and signature into one image",name:"Join Photo & Signature",hint:"PHOTO + SIGN",accept:"image",reorder:true,isNew:true,lede:"Put your <strong>photo and signature in one image</strong>, one above the other or side by side, for forms that ask for a single upload.",btn:"Join images",min:2},
+  pdfpages:{h1:"Split PDF: keep, delete or rotate pages",name:"Split PDF",hint:"PAGES",accept:"pdf",isNew:true,lede:"<strong>Pick the pages</strong> you need: save them as a new PDF, delete the ones you don't, or turn sideways pages the right way up. Text stays sharp.",btn:"Save PDF",min:1},
   bgremove:{h1:"Remove the background from a photo",name:"Remove Background",hint:"AI · PNG",accept:"image",lede:"Cut out the person or object in a photo and get a <strong>transparent PNG</strong>, or place it on white for ID and form photos. The AI model downloads once, then runs on your device.",btn:"Remove background",min:1}
 };
-const SLUG={img2pdf:"image-to-pdf",merge:"merge-pdf",pdfcompress:"compress-pdf",pdf2img:"pdf-to-image",compress:"compress-image",resize:"resize-image",crop:"crop-image",exam:"exam-photo-signature",convert:"convert-image",enhance:"enhance",bgremove:"remove-background"};
+const SLUG={img2pdf:"image-to-pdf",merge:"merge-pdf",pdfcompress:"compress-pdf",pdf2img:"pdf-to-image",compress:"compress-image",resize:"resize-image",crop:"crop-image",exam:"exam-photo-signature",convert:"convert-image",enhance:"enhance",bgremove:"remove-background",namedate:"photo-name-date",joinps:"join-photo-signature",pdfpages:"split-pdf"};
 const FROM_SLUG=Object.fromEntries(Object.entries(SLUG).map(([k,v])=>[v,k]));
 
 /* Exam presets — checked October 2026 against published guidance. Users can edit every value. */
@@ -273,6 +276,7 @@ function renderFiles(){
   else if(tool.editor&&n>1)hint=t("Tap a file to adjust its crop");
   else if(tool.reorder&&n>1)hint=t("Drag rows to change the order");
   syncSizeEst();
+  if(st.tool==="pdfpages")syncPdfPages();
   foot.innerHTML=n?"<span>"+esc(filesN(n))+", "+fmt(total)+(tool.accept==="pdf"&&pg?", "+esc(pages(pg)):"")+"</span>"+(hint?"<span>"+esc(hint)+"</span>":""):"";
 }
 function updateRun(){
@@ -295,7 +299,7 @@ let runVisible=true;
 function syncMbar(){$("#mbar").hidden=!(st.files.length&&!st.results&&!runVisible);}
 if("IntersectionObserver" in window)new IntersectionObserver(es=>{runVisible=es[0].isIntersecting;syncMbar();}).observe($("#run"));
 $("#mrun").addEventListener("click",()=>{run();});
-const OUT_TOOLS={pdf:["pdfcompress","merge","pdf2img","enhance"],image:["compress","resize","crop","img2pdf","convert","exam"]};
+const OUT_TOOLS={pdf:["pdfcompress","merge","pdfpages","pdf2img","enhance"],image:["compress","namedate","resize","crop","img2pdf","convert","exam"]};
 function renderResults(){
   const r=st.results;const sec=$("#results");sec.hidden=!r;$("#chain").hidden=!r;syncStepper();if(!r)return;
   const before=r.items.reduce((a,x)=>a+(x.before||0),0),after=r.items.reduce((a,x)=>a+x.blob.size,0);
@@ -370,6 +374,7 @@ function render(){
   if(st.tool==="enhance")syncEnhanceUI();
   if(st.tool==="exam")syncPreset(false);
   if(st.tool==="convert")syncConvertUI();
+  if(st.tool==="pdfpages")syncPdfPages();
   document.querySelectorAll("[data-for]").forEach(el=>el.hidden=!el.dataset.for.split(" ").includes(st.tool));
   document.querySelectorAll("[data-tool-content]").forEach(el=>el.hidden=el.dataset.toolContent!==st.tool);
   renderFiles();updateRun();renderResults();showErrors();renderEditor();
@@ -737,6 +742,115 @@ async function runPdfCompress(files){
   }
   return {items,compare:true,label:(maxKb?t("target {size} each",{size:sizeLabel(maxKb)}):t(lv.label))+(gray?" · "+t("black and white"):""),fit:maxKb,zipName:"saralpdf-compressed-pdfs.zip"};
 }
+/* ---------- name and date on photo ---------- */
+function dateText(iso,sep){if(!/^\d{4}-\d{2}-\d{2}$/.test(iso||""))return "";const [y,m,d]=iso.split("-");return d+sep+m+sep+y;}
+/* largest bold font (up to max) whose text fits the width */
+function fitFont(x,text,maxW,max){let fs=max;do{x.font="bold "+fs+"px Arial, Helvetica, sans-serif";if(x.measureText(text).width<=maxW)break;fs-=1;}while(fs>8);return fs;}
+async function encodeUnder(c,kb){
+  if(!kb)return {blob:await toBlob(c,"image/jpeg",0.92),note:""};
+  const {best,smallest}=await fitUnder(c,c.width,c.height,"image/jpeg",kb*1024,false);
+  return best?{blob:best.blob,note:""}:{blob:smallest.blob,note:t("Couldn't get under {size}. This is the smallest version.",{size:sizeLabel(kb)})};
+}
+async function runNameDate(files){
+  const name=$("#nd-name").value.trim(),date=dateText($("#nd-date").value,$("#nd-fmt").value),pos=radio("nd-pos"),kb=Math.max(0,+$("#nd-kb").value||0);
+  const lines=[name,date].filter(Boolean);
+  if(!lines.length)throw new Error(t("Type your name or choose a date."));
+  const items=[];
+  for(let i=0;i<files.length;i++){const f=files[i];prog(i,files.length,t("Preparing {i} of {n}",{i:i+1,n:files.length})+" · "+f.name);await tick();
+    try{
+      const img=await imgFromFile(f.file);const W=img.naturalWidth,H=img.naturalHeight;
+      const probe=document.createElement("canvas").getContext("2d");
+      const max=Math.max(10,Math.round(W*0.075)),fs=Math.min(...lines.map(l=>fitFont(probe,l,W*0.92,max)));
+      const lh=Math.round(fs*1.25),band=lh*lines.length+Math.round(fs*0.6);
+      const c=document.createElement("canvas");c.width=W;c.height=pos==="below"?H+band:H;
+      const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,W,H);
+      const top=pos==="below"?H:H-band;
+      if(pos==="on"){x.fillStyle="rgba(255,255,255,.86)";x.fillRect(0,top,W,band);}
+      x.fillStyle="#000";x.textAlign="center";x.textBaseline="middle";x.font="bold "+fs+"px Arial, Helvetica, sans-serif";
+      lines.forEach((l,k)=>x.fillText(l,W/2,top+Math.round(fs*0.3)+lh*k+lh/2));
+      const {blob,note}=await encodeUnder(c,kb);
+      items.push({name:base(f.name)+"-name-date.jpg",blob,before:f.size,dims:c.width+" × "+c.height+" px",note,orig:f.file});
+    }catch(e){addErr(t("Skipped “{name}”: the image couldn't be read.",{name:f.name}));}}
+  if(!items.length)throw new Error(t("No images could be prepared."));
+  return {items,compare:false,label:lines.join(" · ")+(kb?" · "+t("under {size}",{size:sizeLabel(kb)}):""),fit:kb,zipName:"saralpdf-name-date.zip"};
+}
+/* ---------- join photo and signature ---------- */
+async function runJoin(files){
+  const dir=radio("jp-dir"),gap=+radio("jp-gap"),kb=Math.max(0,+$("#jp-kb").value||0);
+  const imgs=[];let before=0;
+  for(const f of files){try{imgs.push(await imgFromFile(f.file));before+=f.size;}catch(e){addErr(t("Skipped “{name}”: the image couldn't be read.",{name:f.name}));}}
+  if(imgs.length<2)throw new Error(t("Add at least 2 images to join."));
+  prog(1,2,t("Joining images…"));await tick();
+  const first=imgs[0],v=dir==="v";
+  const side=Math.min(1600,v?first.naturalWidth:first.naturalHeight); // every image is scaled to the first one's width (or height)
+  const parts=imgs.map(im=>v?{w:side,h:Math.round(im.naturalHeight*side/im.naturalWidth)}:{w:Math.round(im.naturalWidth*side/im.naturalHeight),h:side});
+  const c=document.createElement("canvas");
+  c.width=v?side:parts.reduce((a,p)=>a+p.w,0)+gap*(parts.length-1);c.height=v?parts.reduce((a,p)=>a+p.h,0)+gap*(parts.length-1):side;
+  const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.imageSmoothingQuality="high";
+  let at=0;imgs.forEach((im,k)=>{const p=parts[k];if(v){x.drawImage(im,0,at,p.w,p.h);at+=p.h+gap;}else{x.drawImage(im,at,0,p.w,p.h);at+=p.w+gap;}});
+  const {blob,note}=await encodeUnder(c,kb);
+  return {items:[{name:"photo-signature.jpg",blob,before,dims:c.width+" × "+c.height+" px",note}],compare:true,label:imagesN(imgs.length)+" · "+t(v?"one above the other":"side by side"),fit:kb,zipName:"photo-signature.jpg"};
+}
+/* ---------- split, delete or rotate PDF pages ---------- */
+const pp={file:null,pages:0,sel:new Set(),job:0};
+function toRanges(nums){
+  const a=[...nums].sort((x,y)=>x-y),out=[];
+  for(let i=0;i<a.length;i++){let j=i;while(j+1<a.length&&a[j+1]===a[j]+1)j++;out.push(j>i?a[i]+"-"+a[j]:String(a[i]));i=j;}
+  return out.join(", ");
+}
+function syncPdfPages(){
+  const mode=radio("pp-mode");
+  $("#pp-rot-field").hidden=mode!=="rotate";$("#pp-split-field").hidden=mode!=="extract";
+  $("#pp-help").textContent=t({extract:"Tap the pages to keep, or type them below. Leave empty to keep every page.",delete:"Tap the pages to delete, or type them below.",rotate:"Tap the pages to rotate, or type them below. Leave empty to rotate every page."}[mode]);
+  const g=$("#pp-grid");g.dataset.mode=mode;g.style.setProperty("--rot",radio("pp-rot")+"deg");
+  const f=st.files.find(x=>x.kind==="pdf"&&!x.bad&&x.pages);
+  if(!f){g.hidden=true;g.innerHTML="";pp.file=null;$("#pp-count").textContent="";return;}
+  if(pp.file!==f.id){pp.file=f.id;pp.pages=f.pages;pp.sel=new Set();$("#pp-pages").value="";buildPageGrid(f);}
+  $("#pp-count").textContent=t(st.files.length>1?"{n} pages in the first PDF. The same pages are used for every PDF.":"{n} pages",{n:f.pages});
+  markPages();
+}
+async function buildPageGrid(f){
+  const g=$("#pp-grid"),job=++pp.job,n=Math.min(f.pages,200);g.hidden=false;
+  g.innerHTML=Array.from({length:n},(_,i)=>'<button type="button" class="pp-page" data-p="'+(i+1)+'" aria-pressed="false"><span class="pp-th"></span><span class="pp-n">'+(i+1)+'</span></button>').join("")+(f.pages>n?'<p class="help">'+esc(t("Showing the first 200 pages. Type higher page numbers below."))+'</p>':"");
+  let d;try{d=await openPdf(f);}catch(e){return;}
+  for(let p=1;p<=n&&job===pp.job;p++){
+    try{const pg=await d.getPage(p);const v0=pg.getViewport({scale:1});const v=pg.getViewport({scale:120/Math.max(v0.width,v0.height)});
+      const c=document.createElement("canvas");c.width=Math.ceil(v.width);c.height=Math.ceil(v.height);
+      await pg.render({canvasContext:c.getContext("2d"),viewport:v}).promise;
+      const slot=g.querySelector('[data-p="'+p+'"] .pp-th');if(slot)slot.appendChild(c);}catch(e){}
+    if(p%4===0)await tick();
+  }
+  closeDoc(d);
+}
+function markPages(){document.querySelectorAll("#pp-grid .pp-page").forEach(b=>{const on=pp.sel.has(+b.dataset.p);b.classList.toggle("on",on);b.setAttribute("aria-pressed",String(on));});}
+$("#pp-grid").addEventListener("click",e=>{const b=e.target.closest(".pp-page");if(!b)return;const p=+b.dataset.p;
+  if(pp.sel.has(p))pp.sel.delete(p);else pp.sel.add(p);$("#pp-pages").value=toRanges(pp.sel);markPages();});
+$("#pp-pages").addEventListener("input",()=>{if(!pp.pages)return;try{pp.sel=new Set($("#pp-pages").value.trim()?parseRange($("#pp-pages").value,pp.pages):[]);markPages();}catch(e){}});
+$("#pp-chips").addEventListener("click",e=>{const c=e.target.closest("[data-sel]");if(!c||!pp.pages)return;const k=c.dataset.sel,all=Array.from({length:pp.pages},(_,i)=>i+1);
+  pp.sel=new Set(k==="all"?all:k==="odd"?all.filter(p=>p%2):k==="even"?all.filter(p=>!(p%2)):[]);$("#pp-pages").value=toRanges(pp.sel);markPages();});
+document.querySelectorAll('input[name="pp-mode"],input[name="pp-rot"]').forEach(r=>r.addEventListener("change",syncPdfPages));
+async function runPdfPages(files){
+  const {PDFDocument,degrees}=PDFLib;const mode=radio("pp-mode"),rot=+radio("pp-rot"),split=mode==="extract"&&$("#pp-split").checked,str=$("#pp-pages").value;
+  const items=[];
+  for(let i=0;i<files.length;i++){const f=files[i];prog(i,files.length,t("Working on {i} of {n}",{i:i+1,n:files.length})+" · "+f.name);await tick();
+    let src;try{src=await PDFDocument.load(await f.file.arrayBuffer());}catch(e){addErr(pdfErr(f,e));continue;}
+    const n=src.getPageCount(),all=Array.from({length:n},(_,k)=>k+1);
+    const sel=str.trim()?parseRange(str,n):(mode==="delete"?[]:all);
+    if(str.trim()&&!sel.length){addErr(t("“{name}” has only {n} pages, so none of those pages exist.",{name:f.name,n}));continue;}
+    if(mode==="delete"&&!sel.length)throw new Error(t("Choose the pages to delete."));
+    if(mode==="delete"&&sel.length>=n){addErr(t("“{name}”: you can't delete every page.",{name:f.name}));continue;}
+    const keep=mode==="delete"?all.filter(p=>!sel.includes(p)):mode==="rotate"?all:sel;
+    const make=async list=>{const out=await PDFDocument.create();const cp=await out.copyPages(src,list.map(p=>p-1));
+      cp.forEach((pg,k)=>{if(mode==="rotate"&&sel.includes(list[k]))pg.setRotation(degrees((pg.getRotation().angle+rot)%360));out.addPage(pg);});
+      return new Blob([await out.save({useObjectStreams:true})],{type:"application/pdf"});};
+    if(split){const pad=String(n).length;for(const p of keep){await tick();items.push({name:base(f.name)+"_page-"+String(p).padStart(pad,"0")+".pdf",blob:await make([p]),before:0,dims:pages(1)});}}
+    else{const tag={extract:"pages",delete:"edited",rotate:"rotated"}[mode];
+      items.push({name:base(f.name)+"-"+tag+".pdf",blob:await make(keep),before:f.size,dims:pages(keep.length)+(mode==="extract"&&keep.length<n?" · "+t("from {n}",{n}):"")});}
+  }
+  if(!items.length)throw new Error(t("No PDFs could be changed."));
+  const label={extract:split?t("{n} separate PDFs",{n:items.length}):t("chosen pages kept"),delete:t("pages deleted"),rotate:t("rotated {d}°",{d:rot})}[mode];
+  return {items,compare:false,label,zipName:"saralpdf-pages.zip"};
+}
 const BG_LIB="https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.5.8/+esm";
 let bgLibP=null;
 function loadBgLib(){if(!bgLibP)bgLibP=import(BG_LIB).catch(e=>{bgLibP=null;throw e;});return bgLibP;}
@@ -855,7 +969,7 @@ async function runEnhance(files){
   const L={low:"Gentle",medium:"Medium",high:"Strong"}[lvl];
   return {items,compare:false,label:t(L)+" · "+filesN(items.length),zipName:"saralpdf-enhanced.zip"};
 }
-const RUN={img2pdf:runImg2Pdf,pdf2img:runPdf2Img,merge:runMerge,pdfcompress:runPdfCompress,compress:runCompress,resize:runResize,crop:runCrop,exam:runExam,convert:runConvert,enhance:runEnhance,bgremove:runBgRemove};
+const RUN={img2pdf:runImg2Pdf,pdf2img:runPdf2Img,merge:runMerge,pdfcompress:runPdfCompress,compress:runCompress,resize:runResize,crop:runCrop,exam:runExam,convert:runConvert,enhance:runEnhance,bgremove:runBgRemove,namedate:runNameDate,joinps:runJoin,pdfpages:runPdfPages};
 
 async function run(){
   if(st.busy)return;const files=st.files.filter(f=>!f.bad);if(files.length<TOOLS[st.tool].min)return;
@@ -1114,6 +1228,8 @@ buildPresetSelect();
 syncPreset(true);syncPcHelp();syncRsHelp();
 const start=toolFromLocation()||page.tool||"img2pdf";
 st.tool=start;
+if(page.mode){const r=document.querySelector('input[name="pp-mode"][value="'+page.mode+'"]');if(r)r.checked=true;}
+{const d=new Date(),z=n=>String(n).padStart(2,"0");$("#nd-date").value=d.getFullYear()+"-"+z(d.getMonth()+1)+"-"+z(d.getDate());}
 syncPcMode();restoreSizes();applyTargetKb(start,+new URLSearchParams(location.search).get("kb")||page.kb);
 selectTool(start,"init");
 if(location.hash&&FROM_SLUG[location.hash.slice(1)])requestAnimationFrame(()=>$("#tools-sec").scrollIntoView({block:"start"}));

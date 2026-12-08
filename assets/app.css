@@ -99,7 +99,7 @@ a.tool[aria-current="page"] .t-ico{background:var(--pen);color:var(--on-pen)}
 .field{display:flex;flex-direction:column;gap:6px}
 .field>label,.field>.lbl{font-size:13.5px;font-weight:600}
 .help{font-size:13px;color:var(--muted);margin:0}
-select,input[type=text],input[type=number]{width:100%;min-width:0;border:1px solid var(--line);background:var(--surface);border-radius:var(--r-sm);padding:10px 11px}
+select,input[type=text],input[type=number],input[type=date]{width:100%;min-width:0;border:1px solid var(--line);background:var(--surface);border-radius:var(--r-sm);padding:10px 11px}
 select:hover,input[type=text]:hover,input[type=number]:hover{border-color:var(--faint)}
 .seg{display:flex;background:var(--sunk);border-radius:10px;padding:3px;gap:3px}
 .seg label{flex:1;position:relative}
@@ -388,8 +388,8 @@ footer{color:var(--muted);font-size:13.5px;display:flex;flex-wrap:wrap;justify-c
   --glow-1:rgba(109,63,214,.13);--glow-2:rgba(36,69,196,.14)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--c-exam:#b9a0ff;--c-exam-soft:#2a2145;--c-pdf:#8ea8ff;--c-pdf-soft:#1f2a52;--c-img:#5fd4bd;--c-img-soft:#12302b;--marker:rgba(255,196,0,.22);--glow-1:rgba(150,110,255,.16);--glow-2:rgba(110,140,255,.14)}}
 :root[data-theme="dark"]{--c-exam:#b9a0ff;--c-exam-soft:#2a2145;--c-pdf:#8ea8ff;--c-pdf-soft:#1f2a52;--c-img:#5fd4bd;--c-img-soft:#12302b;--marker:rgba(255,196,0,.22);--glow-1:rgba(150,110,255,.16);--glow-2:rgba(110,140,255,.14)}
-[data-tool="exam"],[data-tool="compress"],[data-tool="crop"],[data-tool="bgremove"]{--c:var(--c-exam);--cs:var(--c-exam-soft)}
-[data-tool="img2pdf"],[data-tool="merge"],[data-tool="pdfcompress"],[data-tool="pdf2img"]{--c:var(--c-pdf);--cs:var(--c-pdf-soft)}
+[data-tool="exam"],[data-tool="compress"],[data-tool="crop"],[data-tool="bgremove"],[data-tool="namedate"],[data-tool="joinps"]{--c:var(--c-exam);--cs:var(--c-exam-soft)}
+[data-tool="img2pdf"],[data-tool="merge"],[data-tool="pdfcompress"],[data-tool="pdf2img"],[data-tool="pdfpages"]{--c:var(--c-pdf);--cs:var(--c-pdf-soft)}
 [data-tool="resize"],[data-tool="convert"],[data-tool="enhance"]{--c:var(--c-img);--cs:var(--c-img-soft)}
 .t-ico{background:var(--cs,var(--sunk));color:var(--c,var(--pen))}
 a.tool{transition:background .15s,transform .15s}
@@ -456,3 +456,21 @@ a.tool[aria-current="page"] .t-ico{background:var(--c,var(--pen));color:#fff}
 .drop-ico{background:linear-gradient(135deg,var(--pen),var(--stamp));color:var(--on-pen);box-shadow:0 8px 20px color-mix(in srgb,var(--pen) 30%,transparent)}
 .work.has-files .drop{background:var(--surface)}
 .panel.settings{box-shadow:var(--shadow-1)}
+
+/* ---------- Split PDF: tap pages to choose them ---------- */
+.pp-count{margin:0}
+.pp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px;max-height:340px;overflow:auto;padding:4px;border:1px solid var(--line);border-radius:12px;background:var(--sunk)}
+.pp-grid>.help{grid-column:1/-1;margin:4px}
+.pp-page{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 4px 4px;border:2px solid transparent;border-radius:10px;background:var(--surface);cursor:pointer;color:var(--ink)}
+.pp-page:hover{border-color:var(--line)}
+.pp-th{display:flex;align-items:center;justify-content:center;width:100%;height:92px}
+.pp-th canvas{max-width:100%;max-height:92px;box-shadow:0 1px 3px rgba(0,0,0,.18);background:#fff;transition:transform .2s}
+.pp-n{font-size:12px;font-weight:650;color:var(--muted)}
+.pp-page.on{border-color:var(--pen);background:var(--pen-soft)}
+.pp-page.on .pp-n{color:var(--pen)}
+.pp-page.on::after{content:"✓";position:absolute;top:4px;right:4px;width:20px;height:20px;border-radius:50%;background:var(--pen);color:var(--on-pen);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.pp-grid[data-mode="delete"] .pp-page.on{border-color:var(--bad);background:var(--bad-soft)}
+.pp-grid[data-mode="delete"] .pp-page.on canvas{opacity:.35}
+.pp-grid[data-mode="delete"] .pp-page.on::after{content:"✕";background:var(--bad);color:#fff}
+.pp-grid[data-mode="delete"] .pp-page.on .pp-n{color:var(--bad)}
+.pp-grid[data-mode="rotate"] .pp-page.on canvas{transform:rotate(var(--rot,90deg)) scale(.8)}
