@@ -126,3 +126,7 @@ footer{color:var(--muted);font-size:13.5px;display:flex;flex-wrap:wrap;justify-c
 .nf-links{list-style:none;padding:0;margin:20px 0;display:flex;flex-wrap:wrap;gap:8px}
 .nf-links a{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-weight:600;text-decoration:none;color:var(--ink)}
 .nf-links a:hover{border-color:var(--accent);color:var(--accent)}
+.foot-tools{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;padding-bottom:12px;margin-bottom:4px;border-bottom:1px solid var(--line)}
+.foot-tools .ft-h{font-weight:700;color:var(--ink)}
+.foot-tools a{color:var(--muted);text-decoration:none}
+.foot-tools a:hover{text-decoration:underline}

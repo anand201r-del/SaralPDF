@@ -76,7 +76,9 @@ SaralPDF/
 │   ├── i18n-core.js    Language switch engine
 │   ├── ui.js           Tools menu, home search, feedback dialog
 │   ├── hi.js           Hindi translations
-│   └── site.css        Styles for content pages
+│   ├── site.css        Styles for content pages
+│   ├── chrome.css      Shared navy header, banners and footer (matches TechFresher Jobs)
+│   └── tfj-logo.png    TechFresher Jobs logo for the banner and footer
 ├── compress-pdf-to-300kb/ ...   Target-size landing pages (11), made by tools/gen_size_pages.py
 ├── guides/             Six how-to articles + index
 ├── about/  privacy/  terms/  contact/
