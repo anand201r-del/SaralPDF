@@ -348,6 +348,7 @@ flowchart TB
 | User files | Read with the File API and processed in memory. No network request ever contains file data. |
 | Third parties | Only code is loaded from CDNs (pinned versions). Google Fonts receives standard request data. |
 | Tracking | No cookies. Anonymous page and tool counts with GoatCounter (`saralpdf.goatcounter.com`), never file data. |
+| Ads | Google AdSense script (`ca-pub-3433291044155300`) in every page's `<head>`, and `/ads.txt`. Ads may set cookies, as the Privacy Policy explains. Ads never see file data, which stays in the browser. |
 | Contact email | Assembled in JavaScript so simple scrapers can't read it from the HTML. |
 | Untrusted file names | Escaped before being inserted into the page (`esc()`). |
 | HTTPS | Enforced by GitHub Pages for saralpdf.in. |

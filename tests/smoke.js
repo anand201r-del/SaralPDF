@@ -41,6 +41,7 @@ function pageChecks(urls) {
     if (!/<meta name="description" content="[^"]{50,}">/.test(s)) fail(u, "missing or short meta description");
     const canon = (s.match(/<link rel="canonical" href="([^"]*)">/) || [])[1];
     if (canon !== SITE + u) fail(u, "canonical is " + canon);
+    if (!s.includes("adsbygoogle.js?client=ca-pub-3433291044155300")) fail(u, "no AdSense code");
     for (const m of s.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
       try { JSON.parse(m[1]); } catch (e) { fail(u, "JSON-LD doesn't parse"); }
     }
@@ -85,7 +86,7 @@ async function browserTests(urls) {
   const base = "http://127.0.0.1:" + server.address().port;
   const browser = await chromium.launch(process.env.HTTPS_PROXY ? { proxy: { server: process.env.HTTPS_PROXY, bypass: "localhost,127.0.0.1" } } : {});
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
-  await ctx.route(/fonts\.(googleapis|gstatic)\.com|gc\.zgo\.at/, r => r.fulfill({ body: "" }));
+  await ctx.route(/fonts\.(googleapis|gstatic)\.com|gc\.zgo\.at|googlesyndication\.com/, r => r.fulfill({ body: "" }));
   if (process.env.LOCAL_LIBS) {
     const L = process.env.LOCAL_LIBS;
     const map = { "pdf-lib.min.js": "pdf-lib/dist/pdf-lib.min.js", "jszip.min.js": "jszip/dist/jszip.min.js", "pdf.min.js": "pdfjs-dist/build/pdf.min.js", "pdf.worker.min.js": "pdfjs-dist/build/pdf.worker.min.js" };
