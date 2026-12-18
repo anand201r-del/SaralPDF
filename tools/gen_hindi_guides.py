@@ -49,7 +49,8 @@ TOOLS = {"compress-pdf", "compress-image", "image-to-pdf", "merge-pdf", "pdf-to-
 
 def hi_links(h):
     """tool links open the tool in Hindi; guide links go to the Hindi guide"""
-    h = re.sub(r'href="/guides/([^"]*)"', r'href="/hi/guides/\1"', h)
+    # only guides that have a Hindi version; the others stay English
+    h = re.sub(r'href="/guides/([^"]*)"', lambda m: f'href="/hi/guides/{m.group(1)}"' if m.group(1) == "" or m.group(1).rstrip("/") in DATA["guides"] else m.group(0), h)
     h = re.sub(r'href="/((?:compress-pdf|compress-image)-to-[a-z0-9]+/)"', r'href="/\1?lang=hi"', h)
     return re.sub(r'href="/([a-z0-9-]+)/"', lambda m: f'href="{hi_tool(m.group(1))}"' if m.group(1) in TOOLS else m.group(0), h)
 

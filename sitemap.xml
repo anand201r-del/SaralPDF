@@ -92,17 +92,17 @@
   </url>
   <url>
     <loc>https://saralpdf.in/guides/</loc>
-    <lastmod>2026-12-08</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://saralpdf.in/guides/compress-photo-to-20kb-50kb/</loc>
-    <lastmod>2026-12-08</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://saralpdf.in/guides/photo-signature-size-cm-to-pixels/</loc>
-    <lastmod>2026-12-08</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <priority>0.7</priority>
   </url>
   <url>
@@ -121,8 +121,28 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://saralpdf.in/guides/exam-form-photo-signature-upload/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://saralpdf.in/guides/fix-invalid-file-size-error/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://saralpdf.in/guides/heic-to-jpg/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://saralpdf.in/guides/pdf-to-jpg-for-forms/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://saralpdf.in/guides/white-background-photo/</loc>
-    <lastmod>2026-12-08</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <priority>0.7</priority>
   </url>
   <url>
@@ -132,7 +152,7 @@
   </url>
   <url>
     <loc>https://saralpdf.in/contact/</loc>
-    <lastmod>2026-12-08</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <priority>0.4</priority>
   </url>
   <url>
@@ -312,17 +332,17 @@
   </url>
   <url>
     <loc>https://saralpdf.in/hi/guides/</loc>
-    <lastmod>2026-12-08</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://saralpdf.in/hi/guides/compress-photo-to-20kb-50kb/</loc>
-    <lastmod>2026-12-08</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://saralpdf.in/hi/guides/photo-signature-size-cm-to-pixels/</loc>
-    <lastmod>2026-12-08</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
@@ -342,7 +362,7 @@
   </url>
   <url>
     <loc>https://saralpdf.in/hi/guides/white-background-photo/</loc>
-    <lastmod>2026-12-08</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <priority>0.6</priority>
   </url>
 </urlset>
