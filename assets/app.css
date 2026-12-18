@@ -313,6 +313,7 @@ a.chip{text-decoration:none}
 .tool-info h2{margin:0 0 14px;font:700 20px var(--f-display);letter-spacing:-.01em}
 .tool-info h3{margin:16px 0 4px;font-size:15px;color:var(--ink)}
 .tool-info h2+h3{margin-top:0}
+.tool-info .size-about{color:var(--ink);margin:0 0 18px}
 .tool-info p,.tool-info li{color:var(--muted);font-size:15px;line-height:1.6;margin:0}
 .tool-info ol{margin:0;padding:0;list-style:none;counter-reset:s;display:flex;flex-direction:column;gap:10px}
 .tool-info ol>li{counter-increment:s;position:relative;padding-left:40px;min-height:28px;color:var(--ink)}
