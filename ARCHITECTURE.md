@@ -81,8 +81,9 @@ SaralPDF/
 │   ├── site.css        Styles for content pages
 │   ├── chrome.css      Shared navy header, banners and footer (matches TechFresher Jobs)
 │   └── tfj-logo.png    TechFresher Jobs logo for the banner and footer
-├── compress-pdf-to-300kb/ ...   Target-size landing pages (11), made by tools/gen_size_pages.py
-├── guides/             Six how-to articles + index
+├── compress-pdf-to-300kb/ ...   Target-size landing pages (12), made by tools/gen_size_pages.py
+├── guides/             Ten how-to articles + index
+├── tools/              Page generators; prerender.py writes each tool page's first screen into its HTML
 ├── about/  privacy/  terms/  contact/
 ├── sitemap.xml  robots.txt  site.webmanifest
 ├── favicon.ico  favicon-48.png  apple-touch-icon.png  icon-192.png  icon-512.png
@@ -95,6 +96,8 @@ SaralPDF/
 ## 3. Page model
 
 Every tool page loads the **same** `app.js`. The only difference is a one-line setting that tells the app which tool to open first.
+
+The page's first screen (intro line, drop-area text, which settings show) is also written into its HTML by `tools/prerender.py`, so nothing moves when `app.js` starts. Run it after changing a tool page or the `TOOLS` list. A browser test fails if a page is out of date.
 
 ```mermaid
 flowchart TB

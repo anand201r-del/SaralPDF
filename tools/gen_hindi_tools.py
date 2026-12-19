@@ -11,6 +11,8 @@ import json
 import re
 import subprocess
 
+import prerender
+
 SITE = "https://saralpdf.in"
 PAGES = {
     "image-to-pdf": ("इमेज से PDF – JPG, PNG फ़ोटो को PDF में बदलें, मुफ़्त | SaralPDF",
@@ -150,7 +152,7 @@ def make(slug, HI, missing):
     body = re.sub(r'(<button type="button" class="hbtn outline" id="lang-btn") lang="hi">(.*?)<span>हिंदी</span>',
                   r'\1 lang="en" aria-label="Switch to English" data-href="/%s/">\2<span>English</span>' % slug, body, count=1, flags=re.S)
     assert 'data-href="/%s/"' % slug in body, slug
-    s = head + "<body>" + body
+    s = prerender.bake(head + "<body>" + body, prerender.tools(), HI)  # first screen in Hindi, as app.js will draw it
     import os
     os.makedirs(f"hi/{slug}", exist_ok=True)
     open(f"hi/{slug}/index.html", "w", encoding="utf-8").write(s)

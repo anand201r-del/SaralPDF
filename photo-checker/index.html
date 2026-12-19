@@ -20,7 +20,7 @@
 <meta name="theme-color" content="#011837">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@48,600..750&family=Hanken+Grotesk:wght@400..700&family=Noto+Sans+Devanagari:wght@400..700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@48,600..750&family=Hanken+Grotesk:wght@400..700&family=Noto+Sans+Devanagari:wght@400..700&display=optional">
 <link rel="stylesheet" href="/assets/app.css?v=25">
 <link rel="stylesheet" href="/assets/chrome.css?v=26">
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "name": "Photo checker: will the form accept it? \u2013 SaralPDF", "url": "https://saralpdf.in/photo-checker/", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "INR"}, "description": "Check your photo or signature before you upload: JPG or not, KB size, pixel size, shape, background and brightness, for IBPS, SSC, NEET and UPSC forms. Fix it in one tap. Free."}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What does it check?", "acceptedAnswer": {"@type": "Answer", "text": "File type (JPG), KB size, pixel size and shape, and for photos the background and brightness, plus a blur check. For signatures it checks for white paper and dark ink."}}, {"@type": "Question", "name": "Can it check my face?", "acceptedAnswer": {"@type": "Answer", "text": "No. It can't tell if your face is clear or the photo is recent, so check that yourself. It only checks the things a form's upload rules ask for."}}, {"@type": "Question", "name": "Is my photo uploaded?", "acceptedAnswer": {"@type": "Answer", "text": "No. The check runs in your browser, so the photo never leaves your device."}}]}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://saralpdf.in/"}, {"@type": "ListItem", "position": 2, "name": "Photo Checker", "item": "https://saralpdf.in/photo-checker/"}]}]}</script>
@@ -37,7 +37,7 @@
   <section class="tool-hero">
     <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><span>Photo Checker</span></nav>
     <div class="th-row"><span class="hero-ico" data-tool="check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="13" height="16" rx="2"/><circle cx="10.5" cy="9" r="2.3"/><path d="M7 15c.7-1.4 2-2.2 3.5-2.2s2.8.8 3.5 2.2"/><circle cx="17.5" cy="17.5" r="4"/><path d="M15.8 17.6l1.2 1.2 2.2-2.4"/></svg></span><h1>Photo checker: will the form accept it?</h1></div>
-    <p class="lede" id="lede"></p>
+    <p class="lede" id="lede">Check a photo or signature <strong>before you upload</strong>: file type, KB size, pixels, shape, background and brightness. One tap fixes what fails.</p>
     <ul class="trust"><li><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg><span>Files never leave your device</span></li><li><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 8.5l3 3 7-7"/></svg><span>Free, no sign-up</span></li><li><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 8.5l3 3 7-7"/></svg><span>Works on mobile</span></li></ul>
   </section>
 
@@ -93,7 +93,7 @@
       <section class="panel settings" aria-labelledby="set-h">
         <div class="panel-h"><h2 id="set-h">Settings</h2></div>
         <div class="panel-b">
-          <div data-for="img2pdf">
+          <div data-for="img2pdf" hidden>
             <div class="panel-b" style="padding:0">
               <div class="field"><label for="i2p-size">Page size</label>
                 <select id="i2p-size">
@@ -131,7 +131,7 @@
             </div>
           </div>
 
-          <div data-for="pdf2img">
+          <div data-for="pdf2img" hidden>
             <div class="panel-b" style="padding:0">
               <div class="field"><span class="lbl" id="p2i-fmt-l">Format</span>
                 <div class="seg" role="radiogroup" aria-labelledby="p2i-fmt-l">
@@ -150,7 +150,7 @@
             </div>
           </div>
 
-          <div data-for="merge">
+          <div data-for="merge" hidden>
             <div class="panel-b" style="padding:0">
               <p class="help" style="margin:0">Pages are joined in the order of the file list. Drag rows or use the arrows to change it.</p>
               <div class="field"><label for="mg-name">File name</label>
@@ -158,7 +158,7 @@
             </div>
           </div>
 
-          <div data-for="pdfcompress">
+          <div data-for="pdfcompress" hidden>
             <div class="panel-b" style="padding:0">
               <div class="field"><span class="lbl" id="pc-mode-l">Compress by</span>
                 <div class="seg" role="radiogroup" aria-labelledby="pc-mode-l">
@@ -189,7 +189,7 @@
             </div>
           </div>
 
-          <div data-for="compress">
+          <div data-for="compress" hidden>
             <div class="panel-b" style="padding:0">
               <div class="field"><span class="lbl" id="cp-mode-l">Compress by</span>
                 <div class="seg" role="radiogroup" aria-labelledby="cp-mode-l">
@@ -223,7 +223,7 @@
             </div>
           </div>
 
-          <div data-for="resize">
+          <div data-for="resize" hidden>
             <div class="panel-b" style="padding:0">
               <div class="field"><span class="lbl" id="rs-mode-l">Resize by</span>
                 <div class="seg" role="radiogroup" aria-labelledby="rs-mode-l">
@@ -263,7 +263,7 @@
             </div>
           </div>
 
-          <div data-for="enhance">
+          <div data-for="enhance" hidden>
             <div class="panel-b" style="padding:0">
               <div class="field"><span class="lbl" id="en-mode-l">This is a</span>
                 <div class="seg" role="radiogroup" aria-labelledby="en-mode-l">
@@ -290,7 +290,7 @@
             </div>
           </div>
 
-          <div data-for="bgremove">
+          <div data-for="bgremove" hidden>
             <div class="panel-b" style="padding:0">
               <div class="field"><span class="lbl" id="bg-out-l">New background</span>
                 <div class="seg" role="radiogroup" aria-labelledby="bg-out-l">
@@ -315,7 +315,7 @@
             </div>
           </div>
 
-          <div data-for="crop">
+          <div data-for="crop" hidden>
             <div class="panel-b" style="padding:0">
               <div class="field"><label for="cr-ratio">Shape</label>
                 <select id="cr-ratio">
@@ -351,11 +351,11 @@
               </div>
               <label class="check" id="ex-clean-field"><input type="checkbox" id="ex-clean" checked> Clean up the signature: white paper, dark ink, edges trimmed</label>
               <p class="info-note" style="margin:0">Presets were checked in October 2026. Always match the size given in your latest official notification.</p>
-              <p class="help" data-for="exam" style="margin:0">Place the box over your face or signature, then tap Make exam file.</p>
+              <p class="help" data-for="exam" style="margin:0" hidden>Place the box over your face or signature, then tap Make exam file.</p>
             </div>
           </div>
 
-          <div data-for="signclean">
+          <div data-for="signclean" hidden>
             <div class="panel-b" style="padding:0">
               <div class="field"><span class="lbl" id="sc-ink-l">Ink colour</span>
                 <div class="seg" role="radiogroup" aria-labelledby="sc-ink-l">
@@ -375,7 +375,7 @@
             </div>
           </div>
 
-          <div data-for="namedate">
+          <div data-for="namedate" hidden>
             <div class="panel-b" style="padding:0">
               <div class="field"><label for="nd-name">Name</label><input type="text" id="nd-name" maxlength="40" autocomplete="name" placeholder="As on your form, e.g. ANAND KUMAR"></div>
               <div class="two">
@@ -393,7 +393,7 @@
             </div>
           </div>
 
-          <div data-for="joinps">
+          <div data-for="joinps" hidden>
             <div class="panel-b" style="padding:0">
               <p class="help" style="margin:0">Add your photo first, then your signature. Drag the rows to change the order.</p>
               <div class="field"><span class="lbl" id="jp-dir-l">Layout</span>
@@ -412,7 +412,7 @@
             </div>
           </div>
 
-          <div data-for="pdfpages">
+          <div data-for="pdfpages" hidden>
             <div class="panel-b" style="padding:0">
               <div class="field"><span class="lbl" id="pp-mode-l">What to do</span>
                 <div class="seg" role="radiogroup" aria-labelledby="pp-mode-l">
@@ -442,7 +442,7 @@
             </div>
           </div>
 
-          <div data-for="convert">
+          <div data-for="convert" hidden>
             <div class="panel-b" style="padding:0">
               <div class="field"><span class="lbl" id="cv-fmt-l">Convert to</span>
                 <div class="seg" role="radiogroup" aria-labelledby="cv-fmt-l">
@@ -515,7 +515,7 @@
 <script src="/assets/i18n-core.js?v=28"></script>
 <script src="/assets/ui.js?v=28"></script>
 <script>window.SARAL_PAGE={tool:"check"};</script>
-<script src="/assets/app.js?v=28"></script>
+<script src="/assets/app.js?v=29"></script>
 <script data-goatcounter="https://saralpdf.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>

@@ -34,7 +34,7 @@ UI = {  # header, aside and footer words (the same Hindi the tools use)
 }
 OPEN = {"Merge PDF": "PDF जोड़ें", "Compress PDF": "PDF छोटा करें", "Compress Image": "इमेज छोटी करें", "Image to PDF": "इमेज से PDF",
         "Resize Image": "इमेज का साइज़ बदलें", "Remove Background": "बैकग्राउंड हटाएँ", "Enhance Quality": "क्वालिटी सुधारें"}
-FONT = ('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700&display=swap">\n'
+FONT = ('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700&display=optional">\n'
         '<style>:root{--f-body:"Hanken Grotesk","Noto Sans Devanagari",system-ui,sans-serif;--f-display:"Bricolage Grotesque","Noto Sans Devanagari",system-ui,sans-serif}</style>\n')
 
 

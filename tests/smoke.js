@@ -120,6 +120,29 @@ async function browserTests(urls) {
     expect(!wide.length, "scrolls sideways: " + wide.join(", "));
   });
 
+  await step("tool pages don't move when the tool script starts (tools/prerender.py is up to date)", async () => {
+    // one page per tool and language; app.js is held back so the page first draws from its HTML alone
+    const seen = new Set(), pages = [];
+    for (const u of urls) {
+      const m = fs.readFileSync(fileFor(u), "utf8").match(/SARAL_PAGE=\{tool:"([a-z0-9]+)"/);
+      const key = m && m[1] + (u.startsWith("/hi/") ? "-hi" : "");
+      if (m && !seen.has(key)) { seen.add(key); pages.push(u); }
+    }
+    const c2 = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    await c2.route(/fonts\.(googleapis|gstatic)\.com|gc\.zgo\.at|googlesyndication\.com|cdnjs\.cloudflare\.com/, r => r.fulfill({ body: "" }));
+    await c2.route(/\/assets\/app\.js/, async r => { await new Promise(t => setTimeout(t, 700)); r.continue(); });
+    await c2.addInitScript(() => { window.__cls = 0; new PerformanceObserver(l => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__cls += e.value; }).observe({ type: "layout-shift", buffered: true }); });
+    const p2 = await c2.newPage(), moved = [];
+    for (const u of pages) {
+      await p2.goto(base + u + (u.startsWith("/hi/") ? "" : "?lang=en"), { waitUntil: "load" });
+      await p2.waitForTimeout(250);
+      const cls = await p2.evaluate(() => window.__cls);
+      if (cls > 0.02) moved.push(u + " (" + cls.toFixed(3) + ")");
+    }
+    await c2.close();
+    expect(!moved.length, "layout shift: " + moved.join(", ") + ". Run python3 tools/prerender.py");
+  });
+
   await step("Compress Image makes a smaller file; Start over frees its previews", async () => {
     await go("/compress-image/?lang=en"); await pg.click("#try-example"); await ready();
     await pg.click("label:has(#cp-m-t)"); await pg.click('#cp-chips [data-kb="50"]'); await runTool();
