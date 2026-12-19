@@ -18,7 +18,8 @@ function need(...names){
 /* which libraries each tool needs to run (reading PDFs also needs pdfjs, loaded when a PDF is added) */
 const TOOL_LIBS={img2pdf:["pdflib"],merge:["pdflib"],pdfcompress:["pdflib","pdfjs"],pdf2img:["pdfjs"],pdfpages:["pdflib","pdfjs"],enhance:["pdflib","pdfjs"]};
 /* on PDF tool pages, start loading in the background once the page is ready, so the first tap isn't kept waiting */
-function warmLibs(k){const l=TOOL_LIBS[k];if(!l||k==="enhance")return;const go=()=>need(...l).catch(()=>{});
+/* ...but not with Data Saver on or on 2G: then they load on the first tap, with a "Loading PDF tools…" message */
+function warmLibs(k){const l=TOOL_LIBS[k];if(!l||k==="enhance")return;const c=navigator.connection;if(c&&(c.saveData||/2g/.test(c.effectiveType||"")))return;const go=()=>need(...l).catch(()=>{});
   if("requestIdleCallback" in window)requestIdleCallback(go,{timeout:2500});else setTimeout(go,800);}
 
 /* ---------- tools ---------- */

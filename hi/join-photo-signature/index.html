@@ -21,7 +21,7 @@
 <meta name="theme-color" content="#011837">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@48,600..750&family=Hanken+Grotesk:wght@400..700&family=Noto+Sans+Devanagari:wght@400..700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@48,600..750&family=Hanken+Grotesk:wght@400..700&family=Noto+Sans+Devanagari:wght@400..700&display=optional">
 <link rel="stylesheet" href="/assets/app.css?v=25">
 <link rel="stylesheet" href="/assets/chrome.css?v=26">
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "name": "फ़ोटो और हस्ताक्षर को एक इमेज में जोड़ें – SaralPDF", "url": "https://saralpdf.in/hi/join-photo-signature/", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "INR"}, "description": "फ़ोटो और हस्ताक्षर को एक JPG में जोड़ें, ऊपर-नीचे या अगल-बगल, उन फ़ॉर्म के लिए जो एक ही अपलोड माँगते हैं। मुफ़्त और प्राइवेट।", "inLanguage": "hi"}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "कौन सी इमेज पहले आती है?", "acceptedAnswer": {"@type": "Answer", "text": "सूची की पहली फ़ाइल ऊपर (या बाईं ओर) आती है। क्रम बदलने के लिए पंक्तियाँ खींचें।"}}, {"@type": "Question", "name": "मेरे हस्ताक्षर की फ़ोटो धुँधली/स्लेटी दिखती है।", "acceptedAnswer": {"@type": "Answer", "text": "पहले “क्वालिटी सुधारें” से साफ़ करें: Document और Black and white चुनें, फिर फ़ोटो के साथ जोड़ें।"}}, {"@type": "Question", "name": "क्या कुछ अपलोड होता है?", "acceptedAnswer": {"@type": "Answer", "text": "नहीं। सब कुछ आपके ब्राउज़र में चलता है, इसलिए आपकी फ़ोटो और हस्ताक्षर आपके डिवाइस से बाहर नहीं जाते।"}}]}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "होम", "item": "https://saralpdf.in/"}, {"@type": "ListItem", "position": 2, "name": "फ़ोटो और हस्ताक्षर जोड़ें", "item": "https://saralpdf.in/hi/join-photo-signature/"}]}]}</script>
@@ -38,7 +38,7 @@
   <section class="tool-hero">
     <nav class="crumbs" aria-label="पथ"><a href="/">होम</a><span>/</span><span>फ़ोटो और हस्ताक्षर जोड़ें</span></nav>
     <div class="th-row"><span class="hero-ico" data-tool="joinps" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2.5" width="14" height="10" rx="1.5"/><circle cx="12" cy="6.5" r="2"/><path d="M8.5 11c.7-1 2-1.5 3.5-1.5s2.8.5 3.5 1.5"/><rect x="5" y="15" width="14" height="6.5" rx="1.5"/><path d="M7.5 19c1.2-1.6 2.2-1.6 3 0s1.8 1.6 3 0 1.8-1.2 3 0"/></svg></span><h1>फ़ोटो और हस्ताक्षर को एक इमेज में जोड़ें</h1></div>
-    <p class="lede" id="lede"></p>
+    <p class="lede" id="lede">जिन फ़ॉर्म में एक ही अपलोड माँगा जाता है, उनके लिए <strong>फ़ोटो और हस्ताक्षर को एक इमेज</strong> में ऊपर-नीचे या अगल-बगल रखें।</p>
     <ul class="trust"><li><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg><span>फ़ाइलें आपके डिवाइस से बाहर नहीं जातीं</span></li><li><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 8.5l3 3 7-7"/></svg><span>मुफ़्त, साइन-अप नहीं</span></li><li><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 8.5l3 3 7-7"/></svg><span>मोबाइल पर चलता है</span></li></ul>
   </section>
 
@@ -52,7 +52,7 @@
     <div class="col">
       <div class="drop" id="drop">
         <span class="drop-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg></span>
-        <p class="big" id="drop-title">Drop images here</p>
+        <p class="big" id="drop-title">इमेज यहाँ छोड़ें</p>
         <div class="drop-actions">
           <label class="btn primary big" for="picker" id="pick-label">Choose files</label>
           <button type="button" class="btn link" id="try-example">उदाहरण से आज़माएँ</button>
@@ -94,7 +94,7 @@
       <section class="panel settings" aria-labelledby="set-h">
         <div class="panel-h"><h2 id="set-h">सेटिंग</h2></div>
         <div class="panel-b">
-          <div data-for="img2pdf">
+          <div data-for="img2pdf" hidden>
             <div class="panel-b" style="padding:0">
               <div class="field"><label for="i2p-size">पेज साइज़</label>
                 <select id="i2p-size">
@@ -132,7 +132,7 @@
             </div>
           </div>
 
-          <div data-for="pdf2img">
+          <div data-for="pdf2img" hidden>
             <div class="panel-b" style="padding:0">
               <div class="field"><span class="lbl" id="p2i-fmt-l">फ़ॉर्मेट</span>
                 <div class="seg" role="radiogroup" aria-labelledby="p2i-fmt-l">
@@ -151,7 +151,7 @@
             </div>
           </div>
 
-          <div data-for="merge">
+          <div data-for="merge" hidden>
             <div class="panel-b" style="padding:0">
               <p class="help" style="margin:0">पेज फ़ाइल सूची के क्रम में जुड़ेंगे। क्रम बदलने के लिए पंक्तियाँ खींचें या तीर इस्तेमाल करें।</p>
               <div class="field"><label for="mg-name">फ़ाइल का नाम</label>
@@ -159,7 +159,7 @@
             </div>
           </div>
 
-          <div data-for="pdfcompress">
+          <div data-for="pdfcompress" hidden>
             <div class="panel-b" style="padding:0">
               <div class="field"><span class="lbl" id="pc-mode-l">कैसे छोटा करें</span>
                 <div class="seg" role="radiogroup" aria-labelledby="pc-mode-l">
@@ -190,7 +190,7 @@
             </div>
           </div>
 
-          <div data-for="compress">
+          <div data-for="compress" hidden>
             <div class="panel-b" style="padding:0">
               <div class="field"><span class="lbl" id="cp-mode-l">कैसे छोटा करें</span>
                 <div class="seg" role="radiogroup" aria-labelledby="cp-mode-l">
@@ -224,7 +224,7 @@
             </div>
           </div>
 
-          <div data-for="resize">
+          <div data-for="resize" hidden>
             <div class="panel-b" style="padding:0">
               <div class="field"><span class="lbl" id="rs-mode-l">साइज़ कैसे बदलें</span>
                 <div class="seg" role="radiogroup" aria-labelledby="rs-mode-l">
@@ -264,7 +264,7 @@
             </div>
           </div>
 
-          <div data-for="enhance">
+          <div data-for="enhance" hidden>
             <div class="panel-b" style="padding:0">
               <div class="field"><span class="lbl" id="en-mode-l">यह है</span>
                 <div class="seg" role="radiogroup" aria-labelledby="en-mode-l">
@@ -291,7 +291,7 @@
             </div>
           </div>
 
-          <div data-for="bgremove">
+          <div data-for="bgremove" hidden>
             <div class="panel-b" style="padding:0">
               <div class="field"><span class="lbl" id="bg-out-l">नया बैकग्राउंड</span>
                 <div class="seg" role="radiogroup" aria-labelledby="bg-out-l">
@@ -316,7 +316,7 @@
             </div>
           </div>
 
-          <div data-for="crop">
+          <div data-for="crop" hidden>
             <div class="panel-b" style="padding:0">
               <div class="field"><label for="cr-ratio">आकार</label>
                 <select id="cr-ratio">
@@ -334,9 +334,9 @@
             </div>
           </div>
 
-          <div data-for="exam check">
+          <div data-for="exam check" hidden>
             <div class="panel-b" style="padding:0">
-              <p class="help" data-for="check" style="margin:0">फ़ॉर्म जो परीक्षा और फ़ाइल का प्रकार माँगता है, वह चुनें, फिर अपनी फ़ोटो या हस्ताक्षर जोड़ें।</p>
+              <p class="help" data-for="check" style="margin:0" hidden>फ़ॉर्म जो परीक्षा और फ़ाइल का प्रकार माँगता है, वह चुनें, फिर अपनी फ़ोटो या हस्ताक्षर जोड़ें।</p>
               <div class="field"><label for="ex-preset">परीक्षा और फ़ाइल का प्रकार</label><select id="ex-preset"></select></div>
               <label class="check" id="ex-both-field"><input type="checkbox" id="ex-both"> फ़ोटो और हस्ताक्षर एक साथ बनाएँ</label>
               <p class="help" id="ex-both-help" hidden style="margin:0"></p>
@@ -352,11 +352,11 @@
               </div>
               <label class="check" id="ex-clean-field"><input type="checkbox" id="ex-clean" checked> हस्ताक्षर साफ़ करें: सफ़ेद कागज़, गहरी स्याही, किनारे कटे</label>
               <p class="info-note" style="margin:0">ये प्रीसेट अक्टूबर 2026 में जाँचे गए थे। हमेशा अपनी नवीनतम आधिकारिक अधिसूचना में दिया गया साइज़ ही मिलाएँ।</p>
-              <p class="help" data-for="exam" style="margin:0">बॉक्स को अपने चेहरे या हस्ताक्षर पर रखें, फिर “परीक्षा फ़ाइल बनाएँ” दबाएँ।</p>
+              <p class="help" data-for="exam" style="margin:0" hidden>बॉक्स को अपने चेहरे या हस्ताक्षर पर रखें, फिर “परीक्षा फ़ाइल बनाएँ” दबाएँ।</p>
             </div>
           </div>
 
-          <div data-for="signclean">
+          <div data-for="signclean" hidden>
             <div class="panel-b" style="padding:0">
               <div class="field"><span class="lbl" id="sc-ink-l">स्याही का रंग</span>
                 <div class="seg" role="radiogroup" aria-labelledby="sc-ink-l">
@@ -376,7 +376,7 @@
             </div>
           </div>
 
-          <div data-for="namedate">
+          <div data-for="namedate" hidden>
             <div class="panel-b" style="padding:0">
               <div class="field"><label for="nd-name">नाम</label><input type="text" id="nd-name" maxlength="40" autocomplete="name" placeholder="फ़ॉर्म जैसा, जैसे ANAND KUMAR"></div>
               <div class="two">
@@ -413,7 +413,7 @@
             </div>
           </div>
 
-          <div data-for="pdfpages">
+          <div data-for="pdfpages" hidden>
             <div class="panel-b" style="padding:0">
               <div class="field"><span class="lbl" id="pp-mode-l">क्या करना है</span>
                 <div class="seg" role="radiogroup" aria-labelledby="pp-mode-l">
@@ -443,7 +443,7 @@
             </div>
           </div>
 
-          <div data-for="convert">
+          <div data-for="convert" hidden>
             <div class="panel-b" style="padding:0">
               <div class="field"><span class="lbl" id="cv-fmt-l">किसमें बदलें</span>
                 <div class="seg" role="radiogroup" aria-labelledby="cv-fmt-l">
@@ -516,7 +516,7 @@
 <script src="/assets/i18n-core.js?v=28"></script>
 <script src="/assets/ui.js?v=28"></script>
 <script>window.SARAL_PAGE={tool:"joinps"};</script>
-<script src="/assets/app.js?v=28"></script>
+<script src="/assets/app.js?v=29"></script>
 <script data-goatcounter="https://saralpdf.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>
