@@ -179,6 +179,24 @@ async function browserTests(urls) {
     expect((await text("#res-foot")).includes("-clean.jpg"), await text("#res-foot"));
   });
 
+  await step("Passport Photo Sheet puts 30 photos on an A4 PDF, and 8 on 4 × 6 inch paper", async () => {
+    await go("/passport-photo-sheet/?lang=en"); await pg.click("#try-example"); await ready(); await runTool();
+    expect((await text("#summary")).includes("30 photos on one sheet"), await text("#summary"));
+    expect((await text("#res-foot")).includes("passport-photo-sheet.pdf"), await text("#res-foot"));
+    await pg.click('label:has(input[name="ps-paper"][value="4x6"])');
+    expect((await text("#ps-help")).includes("8 photos"), await text("#ps-help"));
+  });
+
+  await step("Kruti Dev converter: example converts both ways, and swap carries the text over", async () => {
+    await go("/krutidev-to-unicode/?lang=en"); await pg.click("#kd-example");
+    const uni = "भारत एक विशाल देश है। यहाँ कई भाषाएँ बोली जाती हैं। आवेदन पत्र ध्यान से भरें।";
+    expect(await pg.inputValue("#kd-out") === uni, await pg.inputValue("#kd-out"));
+    await pg.click("#kd-swap");
+    expect(await pg.inputValue("#kd-in") === uni, "swap didn't move the result");
+    expect((await pg.inputValue("#kd-out")).startsWith("Hkkjr ,d fo'kky"), await pg.inputValue("#kd-out"));
+    expect(await pg.textContent("#kd-out-l") === "Kruti Dev text", "label didn't follow the direction");
+  });
+
   await step("Photo Checker reports, and Fix it for me opens the exam tool", async () => {
     await go("/photo-checker/?lang=en"); await pg.selectOption("#ex-preset", "ibps_photo"); await pg.click("#try-example"); await ready(); await runTool();
     expect(await pg.$$eval(".chk li", l => l.length) >= 5, "too few checks");

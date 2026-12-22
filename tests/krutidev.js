@@ -1,0 +1,11 @@
+const K=require("../assets/krutidev.js");
+const cases=[["Hkkjr","भारत"],["fgUnh","हिन्दी"],["jke","राम"],["deZ","कर्म"],["fo|ky;","विद्यालय"],["iz/kkuea=h","प्रधानमंत्री"],
+["Lora=rk","स्वतंत्रता"],["vkSj","और"],["dk;Z","कार्य"],["Jh","श्री"],["f'k{kk","शिक्षा"],["lw;Z","सूर्य"],["fLFkfr","स्थिति"],["/keZ","धर्म"],
+["iwoZ","पूर्व"],["ljdkj","सरकार"],["jk\"Vª","राष्ट्र"],["fdlh","किसी"],["dhft,","कीजिए"],["eSa","मैं"],["gSa","हैं"],["Hkh","भी"],["D;k","क्या"],
+["R;ksgkj","त्योहार"],["Kku","ज्ञान"],["dkWyst","कॉलेज"],["dhfrZ","कीर्ति"],["fiz;","प्रिय"],["vkSj ;g esjk uke gSA","और यह मेरा नाम है।"],
+["mÙkj izns'k","उत्तर प्रदेश"],["ifj{kk","परिक्षा"],["ijh{kk","परीक्षा"],["vkosnu i=","आवेदन पत्र"],["fnYyh","दिल्ली"],["bZekunkj","ईमानदार"],
+["foKku","विज्ञान"],["iqLrd","पुस्तक"],["Ñf\"k","कृषि"],["d`f\"k","कृषि"],["vk'khokZn","आशीर्वाद"],["Øe","क्रम"],["vkpk;Z","आचार्य"],["eqacbZ","मुंबई"],["2026","2026"],["fpUg","चिन्ह"]];
+let bad=0;
+for(const [kd,uni] of cases){const a=K.toUnicode(kd),b=K.fromUnicode(uni),c=K.toUnicode(b);
+ const ok1=a===uni,ok3=c===uni;if(!ok1||!ok3){bad++;console.log((ok1?"   ":"K→U")+(ok3?"   ":" RT"),JSON.stringify(kd),"→",a,"| want",uni,"| U→K",JSON.stringify(b),"→",c);}}
+console.log(cases.length,"Kruti Dev cases,",bad,"bad");if(bad)process.exit(1);

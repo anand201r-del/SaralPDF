@@ -21,4 +21,6 @@ jobs:
           npm install --no-save --no-package-lock playwright@1.63.0
           npx playwright install --with-deps chromium
       - name: Run tests
-        run: node tests/smoke.js
+        run: |
+          node tests/krutidev.js
+          node tests/smoke.js

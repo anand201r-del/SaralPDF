@@ -70,7 +70,8 @@ SaralPDF/
 ├── convert-image/index.html    │
 ├── enhance/index.html          │
 ├── remove-background/index.html│
-├── photo-name-date/  join-photo-signature/  split-pdf/ ┘
+├── photo-name-date/  join-photo-signature/  split-pdf/  passport-photo-sheet/ ┘
+├── krutidev-to-unicode/  Kruti Dev ⇄ Unicode text converter (own script, not app.js)
 ├── delete-pdf-pages/  rotate-pdf/   Split PDF with Delete or Rotate preselected
 ├── assets/
 │   ├── app.js          The application (all tools)
@@ -78,6 +79,8 @@ SaralPDF/
 │   ├── i18n-core.js    Language switch engine
 │   ├── ui.js           Tools menu, home search, feedback dialog
 │   ├── hi.js           Hindi translations
+│   ├── krutidev.js     Kruti Dev 010 ⇄ Unicode conversion (tested by tests/krutidev.js)
+│   ├── kruti-page.js   The Kruti Dev page: two text boxes, copy, download
 │   ├── site.css        Styles for content pages
 │   ├── chrome.css      Shared navy header, banners and footer (matches TechFresher Jobs)
 │   └── tfj-logo.png    TechFresher Jobs logo for the banner and footer
@@ -189,6 +192,7 @@ Each tool is one entry in `TOOLS` (name, accepted file kind, button text, minimu
 | `bgremove` | images | `runBgRemove` | PNG/JPG per input |
 | `namedate` | images | `runNameDate` | JPG per input, name and date added |
 | `joinps` | images (2+) | `runJoin` | 1 JPG, images stacked or side by side |
+| `photosheet` | images | `runPhotoSheet` | 1 PDF (A4 or 4 × 6 in, exact print size) or JPG per sheet at 300 DPI |
 | `pdfpages` | PDFs | `runPdfPages` | PDF per input (kept, deleted or rotated pages), or 1 PDF per page |
 
 ### User flow

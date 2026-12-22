@@ -30,6 +30,7 @@ See **[ARCHITECTURE.md](ARCHITECTURE.md)** for diagrams of the system, page mode
 - `assets/app.js`, `assets/app.css`: the app shared by every tool page.
 - `assets/i18n-core.js`, `assets/hi.js`: the language switch and Hindi translations (English text is the key).
 - `assets/ui.js`: tools menu, home search and feedback dialog.
+- `assets/krutidev.js`, `assets/kruti-page.js`: the Kruti Dev ⇄ Unicode converter (`/krutidev-to-unicode/`).
 - `guides/`, `about/`, `privacy/`, `terms/`, `contact/`: content pages using `assets/site.css`.
 - `sitemap.xml`, `robots.txt`, icons and `site.webmanifest`.
 
@@ -62,6 +63,8 @@ npm install --no-save playwright && npx playwright install chromium
 ```bash
 node tests/smoke.js
 ```
+
+`tests/krutidev.js` checks the Kruti Dev converter on known words in both directions (`node tests/krutidev.js`, no browser needed).
 
 ## Deploy free on GitHub Pages
 

@@ -16,7 +16,7 @@ function need(...names){
   }).catch(e=>{delete libP[n];throw new Error(t("Couldn't load the PDF tools. Check your internet connection and try again."));}))));
 }
 /* which libraries each tool needs to run (reading PDFs also needs pdfjs, loaded when a PDF is added) */
-const TOOL_LIBS={img2pdf:["pdflib"],merge:["pdflib"],pdfcompress:["pdflib","pdfjs"],pdf2img:["pdfjs"],pdfpages:["pdflib","pdfjs"],enhance:["pdflib","pdfjs"]};
+const TOOL_LIBS={photosheet:["pdflib"],img2pdf:["pdflib"],merge:["pdflib"],pdfcompress:["pdflib","pdfjs"],pdf2img:["pdfjs"],pdfpages:["pdflib","pdfjs"],enhance:["pdflib","pdfjs"]};
 /* on PDF tool pages, start loading in the background once the page is ready, so the first tap isn't kept waiting */
 /* ...but not with Data Saver on or on 2G: then they load on the first tap, with a "Loading PDF tools…" message */
 function warmLibs(k){const l=TOOL_LIBS[k];if(!l||k==="enhance")return;const c=navigator.connection;if(c&&(c.saveData||/2g/.test(c.effectiveType||"")))return;const go=()=>need(...l).catch(()=>{});
@@ -38,10 +38,11 @@ const TOOLS={
   check:{h1:"Photo checker: will the form accept it?",name:"Photo Checker",hint:"✓ READY?",accept:"image",isNew:true,lede:"Check a photo or signature <strong>before you upload</strong>: file type, KB size, pixels, shape, background and brightness. One tap fixes what fails.",btn:"Check photo",min:1},
   namedate:{h1:"Add name and date on photo",name:"Name & Date on Photo",hint:"NAME · DATE",accept:"image",isNew:true,lede:"Add your <strong>name and the date</strong> below or on your photo, as many exam forms ask, and keep it under the KB limit.",btn:"Add name and date",min:1},
   joinps:{h1:"Join photo and signature into one image",name:"Join Photo & Signature",hint:"PHOTO + SIGN",accept:"image",reorder:true,isNew:true,lede:"Put your <strong>photo and signature in one image</strong>, one above the other or side by side, for forms that ask for a single upload.",btn:"Join images",min:2},
+  photosheet:{h1:"Passport photo sheet for printing",name:"Passport Photo Sheet",hint:"A4 · 4×6",accept:"image",editor:true,isNew:true,lede:"Put <strong>many passport-size photos on one A4 sheet</strong>, with cut lines, ready to print at home or at a photo shop.",btn:"Make photo sheet",min:1},
   pdfpages:{h1:"Split PDF: keep, delete or rotate pages",name:"Split PDF",hint:"PAGES",accept:"pdf",isNew:true,lede:"<strong>Pick the pages</strong> you need: save them as a new PDF, delete the ones you don't, or turn sideways pages the right way up. Text stays sharp.",btn:"Save PDF",min:1},
   bgremove:{h1:"Remove the background from a photo",name:"Remove Background",hint:"AI · PNG",accept:"image",lede:"Cut out the person or object in a photo and get a <strong>transparent PNG</strong>, or place it on white for ID and form photos. The AI model downloads once, then runs on your device.",btn:"Remove background",min:1}
 };
-const SLUG={img2pdf:"image-to-pdf",merge:"merge-pdf",pdfcompress:"compress-pdf",pdf2img:"pdf-to-image",compress:"compress-image",resize:"resize-image",crop:"crop-image",exam:"exam-photo-signature",convert:"convert-image",enhance:"enhance",bgremove:"remove-background",namedate:"photo-name-date",joinps:"join-photo-signature",pdfpages:"split-pdf",signclean:"clean-signature",check:"photo-checker"};
+const SLUG={img2pdf:"image-to-pdf",merge:"merge-pdf",pdfcompress:"compress-pdf",pdf2img:"pdf-to-image",compress:"compress-image",resize:"resize-image",crop:"crop-image",exam:"exam-photo-signature",convert:"convert-image",enhance:"enhance",bgremove:"remove-background",namedate:"photo-name-date",joinps:"join-photo-signature",pdfpages:"split-pdf",signclean:"clean-signature",check:"photo-checker",photosheet:"passport-photo-sheet"};
 const FROM_SLUG=Object.fromEntries(Object.entries(SLUG).map(([k,v])=>[v,k]));
 
 /* Exam presets — checked October 2026 against published guidance. Users can edit every value. */
@@ -318,7 +319,7 @@ let runVisible=true;
 function syncMbar(){$("#mbar").hidden=!(st.files.length&&!st.results&&!runVisible);}
 if("IntersectionObserver" in window)new IntersectionObserver(es=>{runVisible=es[0].isIntersecting;syncMbar();}).observe($("#run"));
 $("#mrun").addEventListener("click",()=>{run();});
-const OUT_TOOLS={pdf:["pdfcompress","merge","pdfpages","pdf2img","enhance"],image:["check","compress","namedate","resize","crop","img2pdf","convert","exam"]};
+const OUT_TOOLS={pdf:["pdfcompress","merge","pdfpages","pdf2img","enhance"],image:["check","compress","namedate","resize","crop","img2pdf","convert","exam","photosheet"]};
 /* after a result: send the file on (WhatsApp etc. via the phone's share sheet) or tell a friend about the tool */
 function shareFiles(){const r=st.results;if(!r||!navigator.canShare||r.items.length>10)return null;
   try{const files=r.items.map(it=>new File([it.blob],it.name,{type:it.blob.type||"application/octet-stream"}));return navigator.canShare({files})?files:null;}catch(_){return null;}}
@@ -414,6 +415,7 @@ function render(){
   if(st.tool==="exam"||st.tool==="check")syncPreset(false);
   if(st.tool==="convert")syncConvertUI();
   if(st.tool==="pdfpages")syncPdfPages();
+  if(st.tool==="photosheet")syncPhotoSheet();
   document.querySelectorAll("[data-for]").forEach(el=>el.hidden=!el.dataset.for.split(" ").includes(st.tool));
   document.querySelectorAll("[data-tool-content]").forEach(el=>el.hidden=el.dataset.toolContent!==st.tool);
   renderFiles();updateRun();renderResults();showErrors();renderEditor();
@@ -440,6 +442,7 @@ function progDone(){$("#progress").hidden=true;$("#bar").style.width="0";}
 const ed={canvas:null,key:"",drag:null};
 function currentRatio(f){
   if(st.tool==="exam"){const p=examValsFor(f).p;return p.w>0&&p.h>0?p.w/p.h:null;}
+  if(st.tool==="photosheet"){const [w,h]=psSize();return w/h;}
   const r=RATIOS.find(x=>x[0]===$("#cr-ratio").value);return r?r[2]:null;
 }
 function fitRect(W,H,ratio){ // largest centred rect with ratio, 92% of the image
@@ -1175,14 +1178,79 @@ function examValsFor(f){ // size and KB for this file: the edited fields for the
   const pre=examPair()[role];
   return {p:pre.id===$("#ex-preset").value?presetVals():{w:pre.w,h:pre.h,min:pre.min,max:pre.max},pre};
 }
-const RUN={img2pdf:runImg2Pdf,pdf2img:runPdf2Img,merge:runMerge,pdfcompress:runPdfCompress,compress:runCompress,resize:runResize,crop:runCrop,exam:runExam,convert:runConvert,enhance:runEnhance,bgremove:runBgRemove,namedate:runNameDate,joinps:runJoin,pdfpages:runPdfPages,signclean:runSignClean,check:runCheck};
+/* ---------- passport photo sheet: copies of a photo on A4 or 4 × 6 in paper, at the exact printed size ---------- */
+const PS_SIZES={"35x45":[35,45],"35x35":[35,35],"51x51":[51,51]}; // mm
+const PS_PAPER={a4:[210,297,5],"4x6":[101.6,152.4,3]};             // width, height, margin in mm
+const PS_GAP=2;
+function psSize(){
+  const v=$("#ps-size").value;
+  if(v==="custom"){const w=+$("#ps-w").value,h=+$("#ps-h").value;return w>=1&&h>=1?[Math.min(200,w*10),Math.min(280,h*10)]:[35,45];}
+  return PS_SIZES[v]||[35,45];
+}
+function psLayout(){
+  const [w,h]=psSize();const [PW,PH,m]=PS_PAPER[radio("ps-paper")];
+  const fit=(pw,ph)=>({c:Math.max(0,Math.floor((pw-2*m+PS_GAP)/(w+PS_GAP))),r:Math.max(0,Math.floor((ph-2*m+PS_GAP)/(h+PS_GAP))),pw,ph});
+  const a=fit(PW,PH),b=fit(PH,PW);const L=b.c*b.r>a.c*a.r?b:a; // turn the paper if more photos fit that way
+  return Object.assign(L,{w,h,n:L.c*L.r});
+}
+const cm=v=>String(Math.round(v)/10);
+function syncPhotoSheet(){
+  $("#ps-custom").hidden=$("#ps-size").value!=="custom";
+  const L=psLayout();const paper=t(radio("ps-paper")==="a4"?"A4 sheet":"4 × 6 in sheet");
+  $("#ps-help").textContent=L.n?t("{n} photos of {w} × {h} cm fit on one {paper} ({c} × {r}).",{n:L.n,w:cm(L.w),h:cm(L.h),paper,c:L.c,r:L.r}):t("This photo size is bigger than the paper.");
+}
+["#ps-size","#ps-w","#ps-h"].forEach(id=>$(id)?.addEventListener("input",()=>{st.files.forEach(f=>f.crop=null);syncPhotoSheet();renderEditor();}));
+document.querySelectorAll('input[name="ps-paper"]').forEach(r=>r.addEventListener("change",syncPhotoSheet));
+async function runPhotoSheet(files){
+  const L=psLayout();if(!L.n)throw new Error(t("This photo size is bigger than the paper."));
+  const asPdf=radio("ps-fmt")==="pdf",lines=$("#ps-lines").checked,DPI=300,px=v=>Math.round(v/25.4*DPI);
+  const photos=[];
+  for(let i=0;i<files.length;i++){const f=files[i];prog(i,files.length+1,t("Preparing photo {i} of {n}",{i:i+1,n:files.length}));await tick();
+    try{const c=await croppedCanvas(f);const o=document.createElement("canvas");o.width=px(L.w);o.height=px(L.h);
+      const x=o.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,o.width,o.height);x.imageSmoothingQuality="high";x.drawImage(c,0,0,o.width,o.height);c.width=c.height=0;photos.push(o);}
+    catch(e){addErr(t("Skipped “{name}”: the image couldn't be read.",{name:f.name}));}}
+  if(!photos.length)throw new Error(t("No images could be read."));
+  // how many copies of each photo: fill the sheet (shared out evenly), or a fixed number
+  const want=$("#ps-copies").value;const k=photos.length;
+  const counts=photos.map((_,i)=>want==="fill"?Math.max(1,Math.floor(L.n/k)+(i<L.n%k?1:0)):+want);
+  const slots=[];counts.forEach((n,i)=>{for(let j=0;j<n;j++)slots.push(i);});
+  const pages=[];for(let i=0;i<slots.length;i+=L.n)pages.push(slots.slice(i,i+L.n));
+  const gw=L.c*L.w+(L.c-1)*PS_GAP,gh=L.r*L.h+(L.r-1)*PS_GAP,x0=(L.pw-gw)/2,y0=(L.ph-gh)/2;
+  const at=i=>({x:x0+(i%L.c)*(L.w+PS_GAP),y:y0+Math.floor(i/L.c)*(L.h+PS_GAP)}); // mm from the top left
+  const drawPage=(list,dpi)=>{const s=dpi/25.4;const c=document.createElement("canvas");c.width=Math.round(L.pw*s);c.height=Math.round(L.ph*s);
+    const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.imageSmoothingQuality="high";
+    list.forEach((p,i)=>{const q=at(i);x.drawImage(photos[p],q.x*s,q.y*s,L.w*s,L.h*s);
+      if(lines){x.strokeStyle="#9aa0a6";x.lineWidth=Math.max(1,dpi/300);x.strokeRect(q.x*s,q.y*s,L.w*s,L.h*s);}});
+    return c;};
+  const paperName=t(radio("ps-paper")==="a4"?"A4 sheet":"4 × 6 in sheet");
+  const note=t("Print at Actual size (100%), not Fit to page, so each photo comes out {w} × {h} cm.",{w:cm(L.w),h:cm(L.h)});
+  const label=t(pages.length>1?"{n} photos on {p} sheets":"{n} photos on one sheet",{n:slots.length,p:pages.length});
+  prog(files.length,files.length+1,t("Making the sheet…"));await tick();
+  if(asPdf){
+    const {PDFDocument,rgb}=PDFLib;const doc=await PDFDocument.create();const k=72/25.4;
+    const emb=[];for(const ph of photos)emb.push(await doc.embedJpg(new Uint8Array(await (await toBlob(ph,"image/jpeg",0.93)).arrayBuffer())));
+    for(const list of pages){const pg=doc.addPage([L.pw*k,L.ph*k]);
+      list.forEach((p,i)=>{const q=at(i);const r={x:q.x*k,y:(L.ph-q.y-L.h)*k,width:L.w*k,height:L.h*k};pg.drawImage(emb[p],r);
+        if(lines)pg.drawRectangle({...r,borderColor:rgb(.6,.62,.65),borderWidth:.4});});}
+    const blob=new Blob([await doc.save()],{type:"application/pdf"});
+    const pv=drawPage(pages[0],60);const preview=URL.createObjectURL(await toBlob(pv,"image/jpeg",0.8));pv.width=pv.height=0;
+    photos.forEach(c=>c.width=c.height=0);
+    return {items:[{name:"passport-photo-sheet.pdf",blob,preview,dims:paperName,note}],compare:false,label};
+  }
+  const items=[];
+  for(let i=0;i<pages.length;i++){const c=drawPage(pages[i],DPI);const blob=await toBlob(c,"image/jpeg",0.92);c.width=c.height=0;
+    items.push({name:"passport-photo-sheet"+(pages.length>1?"-"+(i+1):"")+".jpg",blob,dims:paperName+", 300 DPI",note:i===0?note:""});}
+  photos.forEach(c=>c.width=c.height=0);
+  return {items,compare:false,label,zipName:"saralpdf-photo-sheets.zip"};
+}
+const RUN={img2pdf:runImg2Pdf,pdf2img:runPdf2Img,merge:runMerge,pdfcompress:runPdfCompress,compress:runCompress,resize:runResize,crop:runCrop,exam:runExam,convert:runConvert,enhance:runEnhance,bgremove:runBgRemove,namedate:runNameDate,joinps:runJoin,pdfpages:runPdfPages,photosheet:runPhotoSheet,signclean:runSignClean,check:runCheck};
 
 /* anonymous usage counts (GoatCounter: no cookies, no personal data, never file names or contents) */
 function countEvent(path,title){try{if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path,title:title||path,event:true});}catch(_){}}
 async function run(){
   if(st.busy)return;const files=st.files.filter(f=>!f.bad);if(files.length<TOOLS[st.tool].min)return;
   st.busy=true;errs=[];showErrors();dropResults();renderResults();updateRun();
-  try{const l=TOOL_LIBS[st.tool];if(l&&(st.tool!=="enhance"||files.some(f=>f.kind==="pdf"))){if(!l.every(n=>libP[n]))prog(0,1,t("Loading PDF tools…"));await need(...l);}
+  try{const l=TOOL_LIBS[st.tool];if(l&&(st.tool!=="enhance"||files.some(f=>f.kind==="pdf"))&&(st.tool!=="photosheet"||radio("ps-fmt")==="pdf")){if(!l.every(n=>libP[n]))prog(0,1,t("Loading PDF tools…"));await need(...l);}
     st.results=await RUN[st.tool](files);countEvent("tool/"+st.tool+"/done",TOOLS[st.tool].name);toast(st.results.report?t("Check finished."):st.results.items.length>1?t("Done. Your files are ready to download."):t("Done. Your file is ready to download."));}
   catch(e){addErr(e.message||t("Something went wrong while processing."));}
   finally{st.busy=false;progDone();updateRun();renderResults();
@@ -1432,7 +1500,7 @@ let sampling=false;
 async function loadSamples(){
   if(sampling)return;sampling=true;
   try{
-    const kinds=st.tool==="exam"&&examBoth()?["portrait","sign"]:st.tool==="signclean"?["sign"]:["exam","crop","bgremove","check"].includes(st.tool)?["portrait"]:["doc","photo"];
+    const kinds=st.tool==="exam"&&examBoth()?["portrait","sign"]:st.tool==="signclean"?["sign"]:["exam","crop","bgremove","check","photosheet"].includes(st.tool)?["portrait"]:["doc","photo"];
     const fs=await Promise.all(kinds.map(makeSample));
     if(st.files.length||!accepts(TOOLS[st.tool],"image"))return;
     fs.forEach(f=>{const it={id:++uid,file:f,name:f.name,size:f.size,kind:"image",thumb:null,info:t("Reading…"),sample:true,rot:0,flip:false,crop:null};st.files.push(it);makeThumb(it);});

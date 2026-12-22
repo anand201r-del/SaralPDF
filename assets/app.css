@@ -486,3 +486,28 @@ a.tool[aria-current="page"] .t-ico{background:var(--c,var(--pen));color:#fff}
 .pp-grid[data-mode="delete"] .pp-page.on::after{content:"✕";background:var(--bad);color:#fff}
 .pp-grid[data-mode="delete"] .pp-page.on .pp-n{color:var(--bad)}
 .pp-grid[data-mode="rotate"] .pp-page.on canvas{transform:rotate(var(--rot,90deg)) scale(.8)}
+
+/* ---------- Kruti Dev converter ---------- */
+[data-tool="kruti"]{--c:var(--c-img);--cs:var(--c-img-soft)}
+[data-tool="photosheet"]{--c:var(--c-exam);--cs:var(--c-exam-soft)}
+.kd{margin-top:18px}
+.kd-h{justify-content:center}
+.kd-h .seg{width:100%;max-width:520px}
+.kd-grid{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:14px;align-items:center}
+.kd-box{display:flex;flex-direction:column;gap:8px;min-width:0}
+.kd-box textarea{width:100%;box-sizing:border-box;min-height:220px;resize:vertical;padding:12px 14px;border:1px solid var(--line);border-radius:var(--r);
+  background:var(--surface);color:var(--ink);font:16px/1.7 var(--f-body);overflow-wrap:anywhere}
+.kd-box textarea:focus{outline:2px solid var(--pen);outline-offset:0;border-color:transparent}
+.kd-box textarea[readonly]{background:var(--sunk)}
+.kd-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-height:38px}
+.kd-count{margin-left:auto;font-size:13px;color:var(--faint)}
+.kd-swap{width:42px;height:42px;border:1px solid var(--line);background:var(--surface);color:var(--pen);border-radius:50%;margin-top:-30px}
+.kd-swap:hover{border-color:var(--pen)}
+.kd-tip{padding:0 18px 16px}
+@media (max-width:760px){
+  .kd-grid{grid-template-columns:minmax(0,1fr)}
+  .kd-swap{justify-self:center;margin:0;transform:rotate(90deg)}
+  .kd-box textarea{min-height:0;height:150px}
+}
+.menu-group .g-sub{margin-top:14px}
+.dgroup .g-sub{margin-top:14px;font-size:15px}
