@@ -23,7 +23,7 @@ UI = {  # header, aside and footer words (the same Hindi the tools use)
     "Enhance Quality": "क्वालिटी सुधारें", "Remove Background": "बैकग्राउंड हटाएँ", "Exam Photo &amp; Signature": "परीक्षा फ़ोटो और हस्ताक्षर",
     "Name &amp; Date on Photo": "फ़ोटो पर नाम और तारीख", "Join Photo &amp; Signature": "फ़ोटो और हस्ताक्षर जोड़ें",
     "Photo to 20 KB": "फ़ोटो को 20 KB", "Photo to 50 KB": "फ़ोटो को 50 KB", "Photo size in cm to pixels": "फ़ोटो साइज़: cm से पिक्सेल",
-    "All guides": "सभी गाइड", "About": "हमारे बारे में", "Privacy Policy": "गोपनीयता नीति", "Terms": "नियम",
+    "Passport Photo Sheet": "पासपोर्ट फ़ोटो शीट", "Kruti Dev to Unicode": "कृतिदेव से यूनिकोड", "All guides": "सभी गाइड", "About": "हमारे बारे में", "Privacy Policy": "गोपनीयता नीति", "Terms": "नियम",
     "More guides": "और गाइड", "Your privacy": "आपकी गोपनीयता", "PDF": "PDF", "Exam forms": "परीक्षा फ़ॉर्म", "Photos": "फ़ोटो",
     "Exam &amp; job forms": "परीक्षा और नौकरी फ़ॉर्म",
     "Free PDF and photo tools for exam and job forms. Everything runs in your browser, so your files are never uploaded.":
