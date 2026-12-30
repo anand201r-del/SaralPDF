@@ -6,6 +6,7 @@ Run from the repo root after changing tools/guide_text_*.py, in this order:
     python3 tools/gen_hindi_tools.py && python3 tools/prerender.py       # Hindi pages get the Hindi guide
 
 The size pages, exam pages and Delete/Rotate PDF pages get their own English text (guide_text_pages.py).
+Age Calculator, Sign PDF and Image to Text are in guide_text_new.py (run tools/build_tool_pages.py before this).
 The English text goes into each English tool page, after its "How to use it" section. The section is
 marked data-noi18n, so the language button leaves it alone; tools/gen_hindi_tools.py puts the Hindi
 text in its place on the Hindi page. Keeping the Hindi here, not in assets/hi.js, keeps hi.js small.
@@ -19,8 +20,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from guide_text_pdf import GUIDES as PDF  # noqa: E402
 from guide_text_img import GUIDES as IMG  # noqa: E402
 from guide_text_pages import GUIDES as PAGES  # noqa: E402
+from guide_text_new import GUIDES as NEW  # noqa: E402
 
-GUIDES = {**PDF, **IMG, **PAGES}
+GUIDES = {**PDF, **IMG, **PAGES, **NEW}
 SECTION = re.compile(r'\n[ \t]*<section class="tool-guide".*?</section>', re.S)
 TITLE = {"en": "Everything you need to know", "hi": "पूरी जानकारी"}
 

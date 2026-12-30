@@ -81,6 +81,9 @@ SaralPDF/
 │   ├── hi.js           Hindi translations
 │   ├── krutidev.js     Kruti Dev 010 ⇄ Unicode conversion (tested by tests/krutidev.js)
 │   ├── kruti-page.js   The Kruti Dev page: two text boxes, copy, download
+│   ├── age-page.js     Age Calculator: age on a cut-off date, age-limit check
+│   ├── sign-page.js    Sign PDF: signature image on a PDF (PDF.js shows, pdf-lib writes)
+│   ├── ocr-page.js     Image to Text: Tesseract.js from jsDelivr, Hindi and English
 │   ├── site.css        Styles for content pages
 │   ├── chrome.css      Shared navy header, banners and footer (matches TechFresher Jobs)
 │   └── tfj-logo.png    TechFresher Jobs logo for the banner and footer
@@ -111,6 +114,14 @@ python3 tools/gen_hindi_tools.py && python3 tools/prerender.py
 ```
 
 The page checks fail if a tool page has no help section, if a Hindi page shows the English one, or if two pages have the same text.
+
+Age Calculator, Sign PDF and Image to Text have their own script instead of `app.js`. `tools/build_tool_pages.py` writes their English pages (header and footer copied from the Kruti Dev page); their help text is in `tools/guide_text_new.py`. Run it first, then the three commands above.
+
+Guides: most are hand-written HTML in `guides/`. The newer ones are written in `tools/new_guides_text.py`, English and Hindi side by side, and `tools/build_guides.py` builds them, their cards and the "More guides" lists. The Hindi guides in `hi/guides/` come from `tools/hi_guides.json`:
+
+```
+python3 tools/build_guides.py && python3 tools/gen_hindi_guides.py
+```
 
 ```mermaid
 flowchart TB
