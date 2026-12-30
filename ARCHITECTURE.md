@@ -102,6 +102,16 @@ Every tool page loads the **same** `app.js`. The only difference is a one-line s
 
 The page's first screen (intro line, drop-area text, which settings show) is also written into its HTML by `tools/prerender.py`, so nothing moves when `app.js` starts. Run it after changing a tool page or the `TOOLS` list. A browser test fails if a page is out of date.
 
+Under each tool there is a longer help section ("Everything you need to know": when you need the tool, common problems, tips, how it works). Its text lives in `tools/guide_text_pdf.py` and `tools/guide_text_img.py` (English and Hindi) and `tools/guide_text_pages.py` (size, exam and Delete/Rotate pages, English only). `tools/gen_tool_guides.py` writes it into the pages. The Hindi is written straight into the Hindi pages, not into `hi.js`, so the language file stays small. After editing the text, run:
+
+```
+python3 tools/gen_size_pages.py && python3 tools/gen_exam_pages.py
+python3 tools/gen_tool_guides.py
+python3 tools/gen_hindi_tools.py && python3 tools/prerender.py
+```
+
+The page checks fail if a tool page has no help section, if a Hindi page shows the English one, or if two pages have the same text.
+
 ```mermaid
 flowchart TB
     subgraph Pages["12 HTML pages"]

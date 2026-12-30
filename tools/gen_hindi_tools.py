@@ -13,6 +13,7 @@ import re
 import subprocess
 
 import prerender
+import gen_tool_guides
 
 SITE = "https://saralpdf.in"
 PAGES = {
@@ -150,6 +151,8 @@ def make(slug, HI, missing):
 
     head, body = s.split("<body>", 1)
     body = translate(body, HI, missing)
+    if slug in gen_tool_guides.GUIDES:  # the long help, written in Hindi in tools/guide_text_*.py
+        body = gen_tool_guides.put(body, slug, "hi")
     # links to tools and guides stay in Hindi
     body = re.sub(r'href="/(%s)/"' % "|".join(map(re.escape, PAGES)), r'href="/hi/\1/"', body)
     body = body.replace('href="/guides/"', 'href="/hi/guides/"')

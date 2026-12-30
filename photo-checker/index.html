@@ -21,7 +21,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@48,600..750&family=Hanken+Grotesk:wght@400..700&family=Noto+Sans+Devanagari:wght@400..700&display=optional">
-<link rel="stylesheet" href="/assets/app.css?v=26">
+<link rel="stylesheet" href="/assets/app.css?v=27">
 <link rel="stylesheet" href="/assets/chrome.css?v=26">
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "name": "Photo checker: will the form accept it? \u2013 SaralPDF", "url": "https://saralpdf.in/photo-checker/", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "INR"}, "description": "Check your photo or signature before you upload: JPG or not, KB size, pixel size, shape, background and brightness, for IBPS, SSC, NEET and UPSC forms. Fix it in one tap. Free."}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What does it check?", "acceptedAnswer": {"@type": "Answer", "text": "File type (JPG), KB size, pixel size and shape, and for photos the background and brightness, plus a blur check. For signatures it checks for white paper and dark ink."}}, {"@type": "Question", "name": "Can it check my face?", "acceptedAnswer": {"@type": "Answer", "text": "No. It can't tell if your face is clear or the photo is recent, so check that yourself. It only checks the things a form's upload rules ask for."}}, {"@type": "Question", "name": "Is my photo uploaded?", "acceptedAnswer": {"@type": "Answer", "text": "No. The check runs in your browser, so the photo never leaves your device."}}]}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://saralpdf.in/"}, {"@type": "ListItem", "position": 2, "name": "Photo Checker", "item": "https://saralpdf.in/photo-checker/"}]}]}</script>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3433291044155300" crossorigin="anonymous"></script>
@@ -510,6 +510,18 @@
   <section class="tool-info" data-tool-content="check">
     <div><h2>How to use it</h2><ol><li>Choose your exam and whether it&#x27;s a photo or a signature.</li><li>Add the photo you plan to upload.</li><li>Tap Check photo. Each rule shows a tick, a warning or a cross.</li><li>If something fails, tap Fix it for me to make it the right size and KB.</li></ol></div>
     <div><h2>Questions</h2><h3>What does it check?</h3><p>File type (JPG), KB size, pixel size and shape, and for photos the background and brightness, plus a blur check. For signatures it checks for white paper and dark ink.</p><h3>Can it check my face?</h3><p>No. It can&#x27;t tell if your face is clear or the photo is recent, so check that yourself. It only checks the things a form&#x27;s upload rules ask for.</p><h3>Is my photo uploaded?</h3><p>No. The check runs in your browser, so the photo never leaves your device.</p></div>
+  </section>
+  <section class="tool-guide" data-tool-content="check" data-noi18n aria-labelledby="tg-h-check">
+    <h2 id="tg-h-check">Everything you need to know</h2>
+    <h3>What the checker looks at</h3>
+    <p>Before you pay a form fee and submit, it is worth knowing if your photo will pass. Photo Checker reads your file the way an upload form does, and also looks at things a form can't measure but a human checker will notice.</p>
+    <ul><li><strong>Format:</strong> is it a JPG, which most forms ask for?</li><li><strong>File size:</strong> is it inside the form's KB range, not just under the maximum?</li><li><strong>Pixels and shape:</strong> is it the exact size, or at least the right shape so resizing fixes it?</li><li><strong>Background:</strong> is it light and plain, as forms usually require?</li><li><strong>Brightness and focus:</strong> is the photo too dark, washed out or blurry?</li><li><strong>Signature ink:</strong> for signatures, is the paper white and the ink dark enough to read?</li></ul>
+    <h3>Reading the result</h3>
+    <ul><li><strong>Looks ready to upload:</strong> every check passed.</li><li><strong>Probably fine, check the notes:</strong> the file meets the hard rules, but something like brightness could be better.</li><li><strong>Needs fixing:</strong> the form would likely reject it. Tap “Fix it for me”: the photo opens in Exam Photo &amp; Signature with the same exam already chosen.</li></ul>
+    <h3>What it can't check</h3>
+    <p>No tool can tell if the photo is recent, if your face matches your ID, or if you are wearing glasses or a cap when the form forbids it. Read the photo instructions in your official notification and make sure the photo follows them. Many forms want a photo taken within the last few months, with your face clearly visible.</p>
+    <h3>How it works</h3>
+    <p>The checker measures the file itself and then analyses its pixels in your browser: the brightness of the edges tells it about the background, the spread of light and dark tells it about exposure, and the amount of fine detail tells it about focus. The exam rules come from the same presets the exam tool uses. Your photo is never uploaded.</p>
   </section>
 
   <section class="related" data-tool-content="check" aria-labelledby="rel-h-check">
