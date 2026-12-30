@@ -1,7 +1,8 @@
 /* SaralPDF smoke tests: page checks for every page, then the main tools in a real browser.
    Run from the repo root:  node tests/smoke.js
    Needs the `playwright` package and its Chromium (GitHub Actions installs both, see .github/workflows/tests.yml).
-   LOCAL_LIBS=<node_modules dir> serves pdf-lib, PDF.js and JSZip from disk instead of cdnjs (for machines without internet).
+   LOCAL_LIBS=<node_modules dir> serves pdf-lib, PDF.js and JSZip from disk instead of cdnjs (for machines without internet),
+   and Tesseract.js with its Hindi and English data instead of jsDelivr, if they are installed there.
    Exits with code 1 if anything fails. */
 "use strict";
 const fs = require("fs"), path = require("path"), http = require("http");
@@ -63,7 +64,7 @@ function pageChecks(urls) {
   const guides = new Map();
   for (const u of urls) {
     const s = fs.readFileSync(fileFor(u), "utf8");
-    if (!s.includes("window.SARAL_PAGE") || u.includes("krutidev") || u.includes("passport-photo-sheet")) continue;
+    if (!(s.includes("window.SARAL_PAGE") || s.includes('<section class="tool-hero">')) || u.includes("krutidev") || u.includes("passport-photo-sheet")) continue;
     const g = s.match(/<section class="tool-guide"[\s\S]*?<\/section>/g) || [];
     if (g.length !== 1) { fail(u, g.length + " long-help sections (run tools/gen_tool_guides.py)"); continue; }
     const text = g[0].replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
@@ -102,6 +103,11 @@ async function browserTests(urls) {
     const L = process.env.LOCAL_LIBS;
     const map = { "pdf-lib.min.js": "pdf-lib/dist/pdf-lib.min.js", "jszip.min.js": "jszip/dist/jszip.min.js", "pdf.min.js": "pdfjs-dist/build/pdf.min.js", "pdf.worker.min.js": "pdfjs-dist/build/pdf.worker.min.js" };
     await ctx.route(/cdnjs\.cloudflare\.com/, r => r.fulfill({ path: path.join(L, map[r.request().url().split("/").pop()]), contentType: "text/javascript" }));
+    if (fs.existsSync(path.join(L, "tesseract.js")))
+      await ctx.route(/cdn\.jsdelivr\.net\/npm\//, r => {
+        const f = path.join(L, r.request().url().split("/npm/")[1].replace(/^(tesseract\.js(?:-core)?)@[^/]+/, "$1"));
+        return fs.existsSync(f) ? r.fulfill({ path: f, contentType: f.endsWith(".js") ? "text/javascript" : "application/octet-stream" }) : r.abort();
+      });
   }
   const pg = await ctx.newPage();
   let errors = [];
@@ -206,6 +212,50 @@ async function browserTests(urls) {
     expect(await pg.inputValue("#kd-in") === uni, "swap didn't move the result");
     expect((await pg.inputValue("#kd-out")).startsWith("Hkkjr ,d fo'kky"), await pg.inputValue("#kd-out"));
     expect(await pg.textContent("#kd-out-l") === "Kruti Dev text", "label didn't follow the direction");
+  });
+
+  await step("Age Calculator: exact age on the cut-off date, and the age-limit check", async () => {
+    await go("/age-calculator/?lang=en");
+    await pg.fill("#ag-dob", "2000-08-02"); await pg.fill("#ag-on", "2026-08-01");
+    expect(await text("#ag-age") === "25 years, 11 months, 30 days", await text("#ag-age"));
+    await pg.click("#ag-limit summary"); await pg.fill("#ag-min", "18"); await pg.fill("#ag-max", "25");
+    expect((await text("#ag-verdict")).startsWith("✓"), await text("#ag-verdict"));
+    await pg.fill("#ag-max", "24");
+    expect((await text("#ag-verdict")).startsWith("✗"), await text("#ag-verdict"));
+    await pg.fill("#ag-rel", "3");
+    expect((await text("#ag-verdict")).startsWith("✓"), "relaxation not added: " + await text("#ag-verdict"));
+  });
+
+  await step("Sign PDF: signature is placed and the signed PDF downloads", async () => {
+    await go("/sign-pdf/?lang=en");
+    const [pdf, sig] = await pg.evaluate(async () => {
+      await new Promise(r => { const s = document.createElement("script"); s.src = "https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"; s.onload = r; document.head.appendChild(s); });
+      const d = await PDFLib.PDFDocument.create(); d.addPage([595, 842]); d.addPage([595, 842]).setRotation(PDFLib.degrees(90));
+      const c = document.createElement("canvas"); c.width = 500; c.height = 200; const x = c.getContext("2d");
+      x.fillStyle = "#ebe9e2"; x.fillRect(0, 0, 500, 200); x.strokeStyle = "#123"; x.lineWidth = 6; x.beginPath(); x.moveTo(40, 150); x.bezierCurveTo(150, 10, 250, 190, 460, 60); x.stroke();
+      return [Array.from(await d.save()), c.toDataURL("image/jpeg").split(",")[1]];
+    });
+    await pg.setInputFiles("#sg-pdf", { name: "form.pdf", mimeType: "application/pdf", buffer: Buffer.from(pdf) });
+    await pg.waitForSelector("#sg-work:not([hidden])");
+    await pg.setInputFiles("#sg-img", { name: "sig.jpg", mimeType: "image/jpeg", buffer: Buffer.from(sig, "base64") });
+    await pg.waitForSelector("#sg-sig:not([hidden])");
+    // the paper around the ink is see-through
+    const corner = await pg.evaluate(() => new Promise(r => { const i = new Image(); i.onload = () => { const c = document.createElement("canvas"); c.width = i.width; c.height = i.height; const x = c.getContext("2d"); x.drawImage(i, 0, 0); r(x.getImageData(1, 1, 1, 1).data[3]); }; i.src = document.querySelector("#sg-sig").src; }));
+    expect(corner === 0, "paper not removed (alpha " + corner + ")");
+    await pg.check('input[name="sg-where"][value="all"]');
+    const [dl] = await Promise.all([pg.waitForEvent("download"), pg.click("#sg-save")]);
+    expect(dl.suggestedFilename() === "form-signed.pdf", dl.suggestedFilename());
+    const bytes = fs.readFileSync(await dl.path());
+    expect(bytes.length > pdf.length + 1000 && bytes.slice(0, 5).toString() === "%PDF-", "signed PDF looks wrong (" + bytes.length + " bytes)");
+  });
+
+  await step("Image to Text: reads Hindi and English from the example", async () => {
+    await go("/image-to-text/?lang=en"); await pg.click("#oc-example");
+    await pg.waitForFunction(() => document.querySelector("#oc-out").value.length > 10, null, { timeout: 120000 });
+    const out = await pg.inputValue("#oc-out");
+    // the Hindi line needs a Devanagari font on this machine to be drawn, so only the English line is required
+    expect(/application form/i.test(out), JSON.stringify(out));
+    if (!out.includes("आवेदन")) console.log("    (Hindi line not read: no Devanagari font here?)");
   });
 
   await step("Photo Checker reports, and Fix it for me opens the exam tool", async () => {

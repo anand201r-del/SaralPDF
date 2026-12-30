@@ -25,7 +25,7 @@ UI = {  # header, aside and footer words (the same Hindi the tools use)
     "Photo to 20 KB": "फ़ोटो को 20 KB", "Photo to 50 KB": "फ़ोटो को 50 KB", "Photo size in cm to pixels": "फ़ोटो साइज़: cm से पिक्सेल",
     "Passport Photo Sheet": "पासपोर्ट फ़ोटो शीट", "Kruti Dev to Unicode": "कृतिदेव से यूनिकोड", "All guides": "सभी गाइड", "About": "हमारे बारे में", "Privacy Policy": "गोपनीयता नीति", "Terms": "नियम",
     "More guides": "और गाइड", "Your privacy": "आपकी गोपनीयता", "PDF": "PDF", "Exam forms": "परीक्षा फ़ॉर्म", "Photos": "फ़ोटो",
-    "Exam &amp; job forms": "परीक्षा और नौकरी फ़ॉर्म",
+    "Exam &amp; job forms": "परीक्षा और नौकरी फ़ॉर्म", "Hindi typing": "हिंदी टाइपिंग",
     "Free PDF and photo tools for exam and job forms. Everything runs in your browser, so your files are never uploaded.":
         "परीक्षा और नौकरी फ़ॉर्म के लिए मुफ़्त PDF और फ़ोटो टूल्स। सब कुछ आपके ब्राउज़र में चलता है, इसलिए आपकी फ़ाइलें कभी अपलोड नहीं होतीं।",
     "© 2026 SaralPDF. Made in India.": "© 2026 SaralPDF. भारत में बना।", "© 2026 SaralPDF · Made in India": "© 2026 SaralPDF · भारत में बना",
@@ -33,7 +33,11 @@ UI = {  # header, aside and footer words (the same Hindi the tools use)
         "किसी परीक्षा बोर्ड या सरकारी संस्था से संबद्ध नहीं। हमेशा अपनी आधिकारिक अधिसूचना का पालन करें।",
 }
 OPEN = {"Merge PDF": "PDF जोड़ें", "Compress PDF": "PDF छोटा करें", "Compress Image": "इमेज छोटी करें", "Image to PDF": "इमेज से PDF",
-        "Resize Image": "इमेज का साइज़ बदलें", "Remove Background": "बैकग्राउंड हटाएँ", "Enhance Quality": "क्वालिटी सुधारें"}
+        "Resize Image": "इमेज का साइज़ बदलें", "Remove Background": "बैकग्राउंड हटाएँ", "Enhance Quality": "क्वालिटी सुधारें",
+        "Convert Image": "इमेज फ़ॉर्मेट बदलें", "PDF to Image": "PDF से इमेज", "Exam Photo &amp; Signature": "परीक्षा फ़ोटो और हस्ताक्षर",
+        "Passport Photo Sheet": "पासपोर्ट फ़ोटो शीट", "Kruti Dev to Unicode": "कृतिदेव से यूनिकोड", "Clean Signature": "हस्ताक्षर साफ़ करें",
+        "Crop Image": "इमेज क्रॉप करें", "Photo Checker": "फ़ोटो चेकर", "Split PDF": "PDF के पेज अलग करें",
+        "Age Calculator": "उम्र कैलकुलेटर", "Sign PDF": "PDF पर हस्ताक्षर करें", "Image to Text": "इमेज से टेक्स्ट"}
 FONT = ('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700&display=optional">\n'
         '<style>:root{--f-body:"Hanken Grotesk","Noto Sans Devanagari",system-ui,sans-serif;--f-display:"Bricolage Grotesque","Noto Sans Devanagari",system-ui,sans-serif}</style>\n')
 
@@ -44,7 +48,8 @@ def plain(h):
 
 TOOLS = {"compress-pdf", "compress-image", "image-to-pdf", "merge-pdf", "pdf-to-image", "resize-image", "crop-image",
          "exam-photo-signature", "convert-image", "enhance", "remove-background", "photo-name-date", "join-photo-signature",
-         "split-pdf", "delete-pdf-pages", "rotate-pdf"}
+         "split-pdf", "delete-pdf-pages", "rotate-pdf", "clean-signature", "photo-checker", "passport-photo-sheet",
+         "krutidev-to-unicode", "age-calculator", "sign-pdf", "image-to-text"}
 
 
 def hi_links(h):
