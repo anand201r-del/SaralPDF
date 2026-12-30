@@ -32,9 +32,9 @@ a{color:var(--accent)}
 /* header */
 .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px 24px;padding-bottom:14px;border-bottom:1px solid var(--line)}
 .brand{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none}
-.mark{width:30px;height:36px;background:var(--accent);border-radius:4px;position:relative;flex:none;clip-path:polygon(0 0,70% 0,100% 24%,100% 100%,0 100%)}
-.mark::after{content:"";position:absolute;right:0;top:0;width:30%;height:24%;background:var(--on-accent);opacity:.55;clip-path:polygon(0 0,100% 100%,0 100%)}
-.mark span{position:absolute;left:5px;bottom:5px;font:600 9px/1 var(--f-mono);color:var(--on-accent)}
+.mark{width:40px;height:40px;flex:none;display:block;object-fit:contain}
+
+
 .wordmark{font-family:var(--f-display);font-weight:750;font-size:24px;line-height:1;letter-spacing:-.02em}
 .wordmark b{color:var(--accent);font-weight:750}
 .nav{display:flex;align-items:center;gap:4px}
