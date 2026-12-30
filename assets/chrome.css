@@ -7,8 +7,8 @@ html,body{overflow-x:clip}
 body{padding-top:0;padding-bottom:0}
 
 /* ---------- header ---------- */
-.topbar{display:block;position:relative;padding:0;border:0;color:#fff;z-index:20;border-image:linear-gradient(var(--nv-1) 0 0) fill 0//0 100vmax}
-.sh-top{display:flex;align-items:center;gap:12px;padding:14px 0;border-image:linear-gradient(var(--nv-1) 0 0) fill 0//0 100vmax}
+.topbar{display:block;position:relative;padding:0;border:0;color:#fff;z-index:20;background-color:var(--nv-1);border-image:linear-gradient(var(--nv-1) 0 0) fill 0//0 100vmax}
+.sh-top{display:flex;align-items:center;gap:12px;padding:14px 0;background-color:var(--nv-1);border-image:linear-gradient(var(--nv-1) 0 0) fill 0//0 100vmax}
 .sh-top .brand{margin-right:auto;color:#fff}
 .brand-text{display:flex;flex-direction:column;gap:3px;padding-left:12px;border-left:1px solid rgba(255,255,255,.22)}
 .sh-top .mark{background:var(--nv-acc)}
@@ -22,7 +22,7 @@ body{padding-top:0;padding-bottom:0}
 .sh-actions .hbtn:hover{background:rgba(255,255,255,.08)}
 .sh-actions .hbtn.outline{border-color:rgba(255,255,255,.28);background:transparent;color:#fff}
 .sh-actions .hbtn.outline:hover{border-color:var(--nv-acc);color:#fff;background:rgba(255,255,255,.06)}
-.sh-nav{display:flex;align-items:stretch;gap:2px;overflow-x:auto;scrollbar-width:none;border-image:linear-gradient(180deg,var(--nv-line) 0 1px,var(--nv-2) 1px) fill 0//0 100vmax}
+.sh-nav{display:flex;align-items:stretch;gap:2px;overflow-x:auto;scrollbar-width:none;background-color:var(--nv-2);border-image:linear-gradient(180deg,var(--nv-line) 0 1px,var(--nv-2) 1px) fill 0//0 100vmax}
 .sh-nav::-webkit-scrollbar{display:none}
 .sh-nav a,.sh-nav button{position:relative;display:inline-flex;align-items:center;gap:8px;padding:13px 12px;color:var(--nv-text);font:600 14.5px var(--f-body,system-ui);text-decoration:none;white-space:nowrap;background:none;border:0;cursor:pointer}
 .sh-nav svg{width:17px;height:17px;flex:none}
@@ -83,7 +83,7 @@ body{padding-top:0;padding-bottom:0}
 .tool-hero+.stepper{margin-top:-4px}
 
 /* ---------- footer ---------- */
-.site-foot{display:block;margin-top:24px;padding:44px 0 0;color:var(--nv-text);font-size:14px;border:0;border-image:linear-gradient(var(--nv-1) 0 0) fill 0//0 100vmax}
+.site-foot{display:block;margin-top:24px;padding:44px 0 0;color:var(--nv-text);font-size:14px;border:0;background-color:var(--nv-1);border-image:linear-gradient(var(--nv-1) 0 0) fill 0//0 100vmax}
 .sf-grid{display:grid;grid-template-columns:minmax(0,1.5fr) repeat(4,minmax(0,1fr));gap:28px 32px}
 @media (max-width:980px){.sf-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.sf-about{grid-column:1/-1}}
 @media (max-width:480px){.sf-grid{grid-template-columns:minmax(0,1fr)}}
