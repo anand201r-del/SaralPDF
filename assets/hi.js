@@ -657,4 +657,5 @@ window.SARAL_HI={
 "A few rare joined letters have more than one Kruti Dev form. Check names and rare words, and fix a letter by hand if needed. Tell us with Send feedback and we will add it.":"कुछ कम इस्तेमाल होने वाले संयुक्त अक्षरों के कृतिदेव में एक से ज़्यादा रूप होते हैं। नाम और कम इस्तेमाल होने वाले शब्द जाँच लें, और ज़रूरत हो तो अक्षर खुद ठीक करें। “सुझाव” से हमें बताएँ, हम उसे जोड़ देंगे।",
 "Is my text uploaded?":"क्या मेरा टेक्स्ट अपलोड होता है?",
 "No. The conversion runs in your browser, so your text never leaves your device. Once the page has loaded it works offline too.":"नहीं। बदलाव आपके ब्राउज़र में होता है, इसलिए आपका टेक्स्ट आपके डिवाइस से बाहर नहीं जाता। पेज खुलने के बाद यह बिना इंटरनेट के भी चलता है।",
+"Upload error?":"अपलोड में गलती?",
 };

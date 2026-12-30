@@ -7,6 +7,7 @@ The Hindi comes from assets/hi.js, the same dictionary the language button uses,
 titles and descriptions below. Text with no Hindi in hi.js stays in English (the script lists it).
 """
 import html
+import os
 import json
 import re
 import subprocess
@@ -152,12 +153,20 @@ def make(slug, HI, missing):
     # links to tools and guides stay in Hindi
     body = re.sub(r'href="/(%s)/"' % "|".join(map(re.escape, PAGES)), r'href="/hi/\1/"', body)
     body = body.replace('href="/guides/"', 'href="/hi/guides/"')
+    # guide links go to the Hindi guide, with its Hindi title, when there is one
+    def hi_guide(m):
+        path = f"hi/guides/{m.group(1)}/index.html"
+        if not os.path.exists(path):
+            return m.group(0)
+        h1 = re.search(r"<h1[^>]*>(.*?)</h1>", open(path, encoding="utf-8").read(), re.S).group(1).strip()
+        return f'href="/hi/guides/{m.group(1)}/" data-noi18n>{h1}</a>'
+    body = re.sub(r'href="/guides/([a-z0-9-]+)/" data-noi18n>[^<]*</a>', hi_guide, body)
+    body = re.sub(r'href="/guides/([a-z0-9-]+)/"', lambda m: f'href="/hi/guides/{m.group(1)}/"' if os.path.exists(f"hi/guides/{m.group(1)}/index.html") else m.group(0), body)
     # the language button leads back to the English page
     body = re.sub(r'(<button type="button" class="hbtn outline" id="lang-btn") lang="hi">(.*?)<span>हिंदी</span>',
                   r'\1 lang="en" aria-label="Switch to English" data-href="/%s/">\2<span>English</span>' % slug, body, count=1, flags=re.S)
     assert 'data-href="/%s/"' % slug in body, slug
     s = prerender.bake(head + "<body>" + body, prerender.tools(), HI)  # first screen in Hindi, as app.js will draw it
-    import os
     os.makedirs(f"hi/{slug}", exist_ok=True)
     open(f"hi/{slug}/index.html", "w", encoding="utf-8").write(s)
 
