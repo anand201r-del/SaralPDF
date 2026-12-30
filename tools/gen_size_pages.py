@@ -6,6 +6,8 @@ Each page is the normal tool with the target size preset (window.SARAL_PAGE.kb).
 """
 import json, re, html
 
+import gen_tool_guides
+
 SITE = "https://saralpdf.in"
 PDF_SIZES = [50, 100, 200, 300, 500, 1024, 2048]
 IMG_SIZES = [10, 20, 50, 100, 200]
@@ -65,6 +67,7 @@ def make(tool, kb):
     path = f"{cfg['base']}-to-{slug(kb)}"
     url = f"{SITE}/{path}/"
     src = open(f"{cfg['base']}/index.html", encoding="utf-8").read()
+    src = gen_tool_guides.strip(src)  # the base tool's long help is not this page's
     src = re.sub(r'<link rel="alternate" hreflang="[^"]+" href="[^"]*">\n', "", src)  # the base page's Hindi twin is not this page's
     f = lambda x: x.replace("{s}", s).replace("{c}", compact(kb))
     title, desc = f(cfg["title"]), f(cfg["desc"])

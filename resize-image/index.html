@@ -21,7 +21,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@48,600..750&family=Hanken+Grotesk:wght@400..700&family=Noto+Sans+Devanagari:wght@400..700&display=optional">
-<link rel="stylesheet" href="/assets/app.css?v=26">
+<link rel="stylesheet" href="/assets/app.css?v=27">
 <link rel="stylesheet" href="/assets/chrome.css?v=26">
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "name": "Resize Image \u2013 SaralPDF", "url": "https://saralpdf.in/resize-image/", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "INR"}, "description": "Resize photos to exact pixels, cm, mm or inches at any DPI, or by percentage. Batch resize JPG, PNG and WebP. Free and private."}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How do I convert cm to pixels?", "acceptedAnswer": {"@type": "Answer", "text": "Pixels = cm \u00f7 2.54 \u00d7 DPI. For example, 3.5 cm at 200 DPI is 276 pixels."}}, {"@type": "Question", "name": "Can I resize many images at once?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Add several images and save them all as a ZIP."}}]}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://saralpdf.in/"}, {"@type": "ListItem", "position": 2, "name": "Resize Image", "item": "https://saralpdf.in/resize-image/"}]}]}</script>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3433291044155300" crossorigin="anonymous"></script>
@@ -510,6 +510,19 @@
   <section class="tool-info" data-tool-content="resize">
     <div><h2>How to use it</h2><ol><li>Add your images.</li><li>Choose Pixels and type a width and height, or choose Percentage.</li><li>Keep aspect ratio on to avoid stretching.</li><li>Tap Resize images and save.</li></ol><p class="guide-link">Step-by-step guide: <a href="/guides/photo-signature-size-cm-to-pixels/" data-noi18n>Photo and signature size: converting cm to pixels</a></p></div>
     <div><h2>Questions</h2><h3>How do I convert cm to pixels?</h3><p>Pixels = cm ÷ 2.54 × DPI. For example, 3.5 cm at 200 DPI is 276 pixels.</p><h3>Can I resize many images at once?</h3><p>Yes. Add several images and save them all as a ZIP.</p></div>
+  </section>
+  <section class="tool-guide" data-tool-content="resize" data-noi18n aria-labelledby="tg-h-resize">
+    <h2 id="tg-h-resize">Everything you need to know</h2>
+    <h3>Pixels, cm and DPI, in plain words</h3>
+    <p>A digital photo is a grid of dots called pixels. Forms describe the size you need in one of two ways: in pixels, like 200 × 230 px, or in centimetres, like 3.5 × 4.5 cm. Centimetres only turn into pixels once you say how many dots go into each inch. That number is the DPI. At 300 DPI, a 3.5 × 4.5 cm photo is 413 × 531 pixels; at 200 DPI it is 276 × 354.</p>
+    <p>Resize Image lets you type the size in whichever unit your form uses and does this sum for you.</p>
+    <h3>When you need to resize</h3>
+    <ul><li>A form gives an exact size in pixels or cm for a photo or signature</li><li>A website asks for a profile picture or banner of a set size</li><li>A large photo should be made smaller before sharing, by a percentage</li></ul>
+    <h3>Common problems and how to fix them</h3>
+    <ul><li><strong>My face looks stretched.</strong> Keep “Keep aspect ratio” ticked. If the form's shape is different from your photo's, crop to that shape first with Crop Image or Exam Photo &amp; Signature, then resize.</li><li><strong>The form gives cm but no DPI.</strong> Use 200 or 300 DPI, which most forms expect. Follow the DPI in the official notification if it gives one.</li><li><strong>The size in KB is still wrong.</strong> Pixels and KB are different things. After resizing, use Compress Image for the KB limit, or use Exam Photo &amp; Signature to do both at once.</li><li><strong>The photo got blurry.</strong> Making a small photo bigger can't add detail. Start from the original, larger photo.</li></ul>
+    <h3>How it works</h3>
+    <p>With aspect ratio kept, each image is scaled to fit inside the width and height you give, so nothing is cut off or stretched. Without it, the image becomes exactly that size. The DPI you choose is also written into JPG files, so a print shop prints them at the right size. Scaling down uses high-quality smoothing, so small text and edges stay clean.</p>
+    <p>All resizing happens in your browser. Your photos are not uploaded.</p>
   </section>
 
   <section class="related" data-tool-content="resize" aria-labelledby="rel-h-resize">

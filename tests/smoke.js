@@ -59,10 +59,21 @@ function pageChecks(urls) {
     }
   }
   for (const [t, us] of titles) if (us.length > 1) fail(us.join(", "), "same title “" + t + "”");
+  // every tool page has its own long help (tools/gen_tool_guides.py), in Hindi on Hindi pages, and no two pages share it
+  const guides = new Map();
+  for (const u of urls) {
+    const s = fs.readFileSync(fileFor(u), "utf8");
+    if (!s.includes("window.SARAL_PAGE") || u.includes("krutidev") || u.includes("passport-photo-sheet")) continue;
+    const g = s.match(/<section class="tool-guide"[\s\S]*?<\/section>/g) || [];
+    if (g.length !== 1) { fail(u, g.length + " long-help sections (run tools/gen_tool_guides.py)"); continue; }
+    const text = g[0].replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
+    if (u.startsWith("/hi/") !== /[\u0900-\u097F]{20}/.test(text.replace(/\s/g, ""))) fail(u, "long help is in the wrong language");
+    if (guides.has(text)) fail(u, "same long help as " + guides.get(text)); else guides.set(text, u);
+  }
   const sm = new Set([...fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8").matchAll(/<loc>https:\/\/saralpdf\.in([^<]*)<\/loc>/g)].map(m => m[1]));
   for (const u of urls) if (!sm.has(u)) fail(u, "not in sitemap.xml");
   for (const u of sm) if (!urls.includes(u)) fail(u, "in sitemap.xml but no page");
-  if (!fails.length) pass("titles, descriptions, canonicals, JSON-LD, ids, links, hreflang, sitemap");
+  if (!fails.length) pass("titles, descriptions, canonicals, JSON-LD, ids, links, hreflang, sitemap, long help");
 }
 
 /* ---------- 2. a small static server, like GitHub Pages ---------- */
