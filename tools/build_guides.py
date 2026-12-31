@@ -12,6 +12,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from new_guides_text import G  # noqa: E402
+import guide_figures  # noqa: E402
 
 SITE = "https://saralpdf.in"
 DATE, DATE_EN, DATE_HI = "2026-12-30", "30 December 2026", "30 दिसंबर 2026"
@@ -126,3 +127,4 @@ if __name__ == "__main__":
     open("sitemap.xml", "w", encoding="utf-8").write(sm)
     json.dump(data, open("tools/hi_guides.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     asides()
+    guide_figures.put_all()

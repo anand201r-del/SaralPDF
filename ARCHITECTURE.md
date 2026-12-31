@@ -123,6 +123,8 @@ Guides: most are hand-written HTML in `guides/`. The newer ones are written in `
 python3 tools/build_guides.py && python3 tools/gen_hindi_guides.py
 ```
 
+The screenshots in the guides come from the real tools: `node tools/guide_shots.js`, then `python3 tools/guide_figures.py --images`. Retake them when a tool's screen changes.
+
 ```mermaid
 flowchart TB
     subgraph Pages["12 HTML pages"]
