@@ -180,3 +180,5 @@ if __name__ == "__main__":
         print("hi/" + guide(slug, g))
     index()
     print("hi/guides/")
+    import guide_figures
+    guide_figures.put_all()
